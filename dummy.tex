@@ -1,0 +1,1040 @@
+% Springer Nature LaTeX manuscript for Health Information Science and Systems
+% Template version: December 2024 (Springer Nature sn-jnl)
+\documentclass[pdflatex,iicol,sn-basic]{sn-jnl}
+
+% ===================== PACKAGES =====================
+\usepackage{graphicx}%
+\usepackage{multirow}%
+\usepackage{amsmath,amssymb,amsfonts}%
+\usepackage{amsthm}%
+\usepackage[title]{appendix}%
+\usepackage{xcolor}%
+\usepackage{textcomp}%
+\usepackage{manyfoot}%
+\usepackage{booktabs}%
+\usepackage{algorithm}%
+\usepackage{algorithmicx}%
+\usepackage{algpseudocode}%
+\usepackage{listings}%
+\usepackage{tikz}%
+\usetikzlibrary{positioning,shapes.geometric,calc,arrows.meta}%
+\usepackage{longtable}%
+\usepackage{array}%
+\usepackage{enumitem}%
+\usepackage{xurl}%
+\usepackage{microtype}%
+\usepackage[newcommands]{ragged2e}%
+\setlength{\RaggedRightRightskip}{0pt plus 1fil}
+\usepackage{bookmark}%
+\usepackage{etoolbox}%
+\makeatletter
+\renewcommand{\floatc@ruled}[2]{{\raggedright{\@fs@cfont #1} #2\par}}
+\patchcmd{\LT@output}{\vss}{\vskip 0pt plus 1fil minus 12pt\relax}{}{\PackageError{manuscript}{Unable to patch longtable output}{Check the longtable package version.}}
+\patchcmd{\LT@output}{\vss}{\vskip 0pt plus 1fil minus 12pt\relax}{}{\PackageError{manuscript}{Unable to patch longtable output}{Check the longtable package version.}}
+\makeatother
+\AtBeginEnvironment{algorithmic}{\raggedright}
+\setcitestyle{numbers,square,comma,sort&compress}
+
+% Custom table helpers retained from the manuscript
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\tablecell}[1]{\parbox[t]{\linewidth}{\raggedright #1}}
+\newcommand{\runtext}[1]{{\ttfamily\def\_{\textunderscore\allowbreak}#1}}
+\def\supplementrow#1&#2&#3&#4&#5&#6&#7&#8&#9&{#1 & \tablecell{#2\\#3\\#4} & \tablecell{\textbf{Configuration:} #5\\\textbf{Failure:} #8\\\textbf{Recovery:} #9} & \supplementmetrics{#6}{#7}}
+\def\supplementmetrics#1#2#3&#4&#5&#6\\{\tablecell{\textbf{Initial:} #1; \textbf{attempts:} #2\\\textbf{Retention:} #3\\\textbf{Reduction:} #4\\\textbf{Wall:} #5\,s\\\textbf{QA:} #6}\\\addlinespace[5pt]}
+
+\raggedbottom
+\hyphenation{fMRI-Prep pre-process-ing}
+
+\begin{document}
+
+% ===================== TITLE / AUTHORS =====================
+\title[Rule-Gated, Auditable Failure Recovery for fMRIPrep]{Rule-Gated, Auditable Failure Recovery for fMRIPrep: A Multi-Agent Wrapper and Lessons from LLM-Assisted Diagnosis}
+
+\author*[1]{\fnm{Manya Udaya} \sur{Shetty}}\email{shettymanya18@gmail.com}
+\author[2]{\fnm{N. Riddhi} \sur{Samitha}}
+\author[1]{\fnm{Mohammad Moosa} \sur{Kalimulla}}
+\author[3]{\fnm{Rengashyam} \sur{Rajagopalan}}
+\author[1]{\fnm{Dr. Chaitra} \sur{N}}
+\author[4]{\fnm{Dr. Gopikrishna} \sur{Deshpande}}
+
+\affil[1]{\orgdiv{Department of Computer Science and Engineering}, \orgname{PES University}, \orgaddress{\city{Bengaluru}, \country{India}}}
+\affil[2]{\orgdiv{Department of Artificial Intelligence and Machine Learning}, \orgname{PES University}, \orgaddress{\city{Bengaluru}, \country{India}}}
+
+\affil[3]{\orgdiv{Department of Electronics and Communication Engineering}, \orgname{PES University}, \orgaddress{\city{Bengaluru}, \country{India}}}
+\affil[4]{\orgdiv{Department of Electrical and Computer Engineering}, \orgname{Auburn University}, \orgaddress{\city{Auburn}, \state{Alabama}, \country{USA}}}
+
+% ===================== STRUCTURED ABSTRACT =====================
+\abstract{\textbf{Purpose:} Functional magnetic resonance imaging (fMRI) preprocessing failures often require manual diagnosis and relaunch. We present a five-agent, LangGraph-orchestrated wrapper around fMRIPrep in which large language model (LLM) suggestions are never executed directly: every repair must match a pre-approved rule, and every diagnosis and repair is logged as an auditable decision trace.
+
+\textbf{Methods:} Diagnosis combines regular-expression rules with an LLM fallback. After development on OpenNeuro \texttt{ds000114} (27 tabulated runs), the pipeline code was frozen and run on 26 subjects from OpenNeuro \texttt{ds000102}, each under two induced failures: a fieldmap-less SyN request without \texttt{PhaseEncodingDirection}, and an unparseable sidecar JSON. The batch used rule-based command generation and diagnosis, with no LLM calls. Recovery required exit status 0 and a computed quality-assurance (QA) verdict.A separate exploratory evaluation compared rule-only diagnosis with LLM-assisted diagnosis on 52 labelled  fMRIPrep error logs, including 30 held-out NeuroStars cases.
+
+\textbf{Results:} Verified recovery (QA PASS, second attempt) occurred in 26 of 26 subjects in each arm (exact 95\% CI 86.8--100\%); recovered runs showed $14.7\pm1.3\%$ brain-mask retention. Removing \texttt{RepetitionTime} did not make fMRIPrep 25.2.3 fail, so no rate is reported for that mode. In development, 9 of 27 tabulated runs ended without outputs, and the LLM produced an invalid command-line flag and a misdiagnosis; in both, the rule gate left the command unchanged.On held-out error logs, diagnostic accuracy increased 
+from 10\% with rules alone to 23\% with LLM fallback, 
+indicating limited generalization.
+
+\textbf{Conclusion:} Deterministic rules transferred across subjects, and rule gating blocked unverified LLM suggestions. Because failures were induced and repairs are deterministic, the results test rule coverage, not discovery of unforeseen faults, and do not establish population-level reliability or clinical readiness.}
+
+\keywords{Agentic artificial intelligence (AI), fMRIPrep, multi-agent systems, rule-gated recovery, auditability, large language models}
+
+\maketitle
+\justifying
+
+% ===================== 1. INTRODUCTION =====================
+\section{Introduction}
+\label{sec:intro}
+
+Functional magnetic resonance imaging (fMRI) captures four-dimensional neural activity by transforming raw k-space signals into spatially and temporally resolved images of the brain \citep{glover2011}. Because the raw signal is corrupted by physiological noise -- cardiac pulsation, respiration, and bulk head motion -- as well as scanner-specific artifacts, rigorous preprocessing is a mandatory precursor to any statistical analysis of fMRI data \citep{power2012,deckers2006}. In clinical contexts, fMRI is an established tool for pre-surgical functional mapping in patients with brain tumors or epilepsy, where accurate, artifact-free localization of eloquent cortex directly informs surgical planning and patient outcomes.
+
+The community-standard tool for this task, fMRIPrep, provides analysis-agnostic preprocessing compliant with the Brain Imaging Data Structure (BIDS), covering anatomical processing (skull-stripping, tissue segmentation, spatial normalization, bias-field correction, and cortical surface reconstruction) and functional processing (motion estimation, slice-timing correction, susceptibility distortion correction (SDC), coregistration, confound estimation, and resampling) \citep{esteban2019,esteban2020}. Its "glass-box" design and boilerplate reporting support reproducible fMRI research. However, failures caused by missing or corrupted JavaScript Object Notation (JSON) sidecars can require expert intervention to diagnose the error, correct metadata or command-line flags, and relaunch the run. An example is an absent \texttt{PhaseEncodingDirection} field required by a selected distortion-correction method. At the scale of imaging consortia such as the Human Connectome Project (HCP) \citep{vanessen2013} and United Kingdom (UK) Biobank \citep{miller2016}, this manual debugging loop is slow, expensive, and difficult for non-expert users.
+
+We argue that this bottleneck is not merely an engineering inconvenience but a threat to reproducibility itself: ad hoc, undocumented manual corrections introduce operator-specific bias that is difficult to audit or replicate \citep{carp2012,poldrack2017}. Large language model (LLM) agents could automate this loop, but an LLM can propose a plausible but wrong fix, and executing such output directly would replace one undocumented intervention with another. This motivates automated recovery in which every repair is constrained to a pre-approved rule and every diagnosis and repair is logged, so that the recovery itself is auditable.
+
+This paper makes the following contributions:
+\begin{enumerate}
+    \item We implement a five-agent, LangGraph-orchestrated wrapper around fMRIPrep for configuration, execution, diagnosis, rule-gated repair, and quality assurance (QA), in which LLM suggestions are never executed without a matching pre-approved repair rule.
+    \item We introduce a retrieval-augmented generation (RAG) Config Agent grounded in official fMRIPrep and BIDS documentation rather than relying purely on parametric LLM knowledge; it is evaluated here only in development case studies.
+    \item We evaluate two induced failure modes on 26 subjects from a second public dataset (\texttt{ds000102}) with the pipeline code frozen, as a test of whether deterministic repairs transfer across subjects, reporting verified recovery as $k$ of $N$ subjects with exact confidence intervals; we also report two representative development traces and document the development runs in which end-to-end recovery was not achieved.
+    \item We report development case studies in which LLM-assisted configuration and diagnosis failed (an invalid command-line flag, and an out-of-memory crash attributed to a benign log line) and show that rule gating prevented these outputs from being executed.
+    \item We conduct an exploratory diagnostic accuracy 
+evaluation on 52 labelled fMRIPrep failure and 
+troubleshooting cases, including 30 held-out NeuroStars 
+cases, comparing rule-only diagnosis against LLM-assisted 
+fallback and identifying limitations in diagnostic 
+generalization.
+    \item We situate the design within the broader agentic-AI-for-neuroimaging literature, contrasting our closed-loop, multi-agent decision architecture against purely accelerative deep-learning approaches such as DeepPrep \citep{ren2025}, and we explicitly discuss the reproducibility risks such systems introduce \citep{botvinik2020}.
+\end{enumerate}
+
+The remainder of this paper is organized as follows. Section~\ref{sec:related} reviews related work. Section~\ref{sec:architecture} describes the system architecture, design constraints, and assumptions. Section~\ref{sec:methods} details the dataset and experimental methodology. Section~\ref{sec:results} presents quantitative and qualitative results. Section~\ref{sec:discussion} discusses benefits, limitations, and threats to validity. Section~\ref{sec:conclusion} concludes and outlines future work.
+
+% ===================== 2. RELATED WORK =====================
+\section{Related Work}
+\label{sec:related}
+
+fMRIPrep provides reproducible, BIDS-compliant preprocessing and transparent reporting \citep{esteban2019,esteban2020}, using Nipype for workflow execution \citep{gorgolewski2011}. Nevertheless, preprocessing and denoising choices can alter downstream results \citep{luppi2024,wang2024}. Our wrapper retains these established processing steps while adding automated failure diagnosis and recovery.
+
+Variation across analysis teams can produce divergent conclusions from the same neuroimaging dataset \citep{botvinik2020}. Adaptive decisions therefore require explicit provenance rather than unconstrained autonomy. We address this risk through logged decisions and pre-approved repair rules (Section~\ref{sec:constraints}).
+
+Quality-metric-driven optimization offers an established route to subject-specific preprocessing \citep{churchill2015}. Reinforcement learning (RL) has also been applied to active magnetic resonance k-space sampling \citep{pineda2020}, although this addresses acquisition rather than preprocessing recovery. DeepPrep accelerates preprocessing by replacing individual steps with learned models \citep{ren2025}; in contrast, our system leaves fMRIPrep's computational steps intact and adds a configuration and self-repair layer.
+
+Recent agentic systems for neuroimaging have been evaluated on large cohorts. NeuroAgent was evaluated on 1,470 ADNI subjects \citep{zhong2026}; NeuroPilot, a QC agent, was validated on 558 subjects \citep{chen2026}; and NEXUS performs autonomous neuroimaging analysis through multi-agent collaboration, with evaluation on ADHD-200 and ADNI \citep{han2026}. These systems establish that multi-agent designs can operate at cohort scale. The present work is narrower: it targets recovery from fMRIPrep failures, gates every repair through pre-approved rules rather than executing free-text LLM output, and records each diagnosis and repair as a logged decision trace. Its evaluation is correspondingly narrower (26 subjects, two induced failure modes) and is not a comparison against these systems.
+
+A preliminary review by a subset of the authors \citep{shetty2026review} surveyed static preprocessing pipelines, reinforcement-learning-based adaptive approaches, and open research gaps, without an implemented system or experimental results. The present manuscript is an original implementation and evaluation study: it reports a working five-agent system, its failure-injection protocol, decision traces, and multi-subject results, none of which appear in that review.
+
+Table~\ref{tab:litsurvey} contrasts the closest approaches. Our focus is the combination of documentation-grounded configuration, rule-gated repair, and an auditable decision trail, rather than acquisition optimization or computational acceleration.
+
+\begin{table*}[t]
+\centering
+\caption{Positioning relative to closest prior work.}
+\label{tab:litsurvey}
+\small
+\begin{tabular}{@{}P{2.3cm}P{3.7cm}P{3.7cm}P{3.7cm}@{}}
+\toprule
+\textbf{System} & \textbf{Core mechanism} & \textbf{Strength} & \textbf{Gap addressed by this work} \\
+\midrule
+fMRIPrep \citep{esteban2019} & Fixed, expert-designed pipeline & Reproducible, BIDS-compliant, widely validated & Static; no autonomous adaptation or self-repair \\
+Active k-space sampling \citep{pineda2020} & RL agent for acquisition/reconstruction & Demonstrates RL feasibility in imaging pipelines & Narrow scope: acquisition only, not full preprocessing \\
+DeepPrep \citep{ren2025} & Deep-learning-accelerated step replacement & Very high throughput at biobank scale & Rigid, linear pipeline; prioritizes speed over per-scan context \\
+Automated adaptive framework \citep{churchill2015} & Quality-metric-driven parameter search & Early evidence adaptivity improves reliability & Predates LLM/agentic tooling; limited decision sophistication \\
+\textbf{This work} & 5-agent LangGraph orchestration (RAG + rules + LLM diagnosis) & Rule-gated diagnosis, repair, and QA with logged decisions & Adds rule-gated repair of fMRIPrep failures with logged decision traces; recent cohort-scale agentic systems \citep{zhong2026,chen2026,han2026} automate broader neuroimaging workflows (including some remediation of pipeline failures) and are not directly compared \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ===================== 3. SYSTEM ARCHITECTURE =====================
+\section{System Architecture}
+\label{sec:architecture}
+
+\subsection{Design approach}
+The system follows a multi-agent systems approach embedded in a
+closed-loop preprocessing framework. Rather than a single monolithic
+controller, the pipeline is orchestrated as a stateful LangGraph graph
+with six LangGraph nodes: \emph{planner}, \emph{executor},
+\emph{detective}, \emph{engineer}, \emph{vision/QA check}, and a
+terminal \emph{success-finalize} step. These roles are implemented
+across four source modules: \texttt{config\_agent.py} (planner),
+\texttt{diagnostic\_agent.py} (detective), \texttt{recovery\_agent.py}
+(engineer), and \texttt{orchestrator.py}, which itself contains the
+executor, vision/QA-check, and success-finalize nodes alongside the
+graph definition connecting all six nodes (Fig.~\ref{fig:architecture}).
+The architecture comprises five operational agents; \emph{success-finalize}
+is a terminal orchestration node, not an operational agent.
+
+\textit{Control flow.} The graph is defined by three conditional
+routing functions inspected directly in
+\texttt{orchestrator.py}. After \emph{executor} runs, control passes
+to \emph{detective} on failure; on success it passes to
+\emph{vision/QA-check} if vision QA is enabled in the configuration,
+or directly to \emph{success-finalize} otherwise (an ablation path
+that bypasses vision/QA-check entirely). The failure branch is itself
+gated: if diagnosis is disabled, if the prior recovery attempt failed
+to change the run, or if the retry ceiling
+$\mathtt{attempt\_count} \geq R_{\max}$ (where $R_{\max}$ is the
+configured \texttt{max\_recovery\_attempts}) has been reached, the
+graph routes directly to \emph{vision/QA-check} instead of
+\emph{detective}, so that partial results are still reported rather
+than the run terminating silently. After \emph{detective},
+\emph{engineer} is invoked unless recovery is disabled by
+configuration, in which case the graph again routes directly to
+\emph{vision/QA-check}. After \emph{engineer}, control returns to
+\emph{executor} to retry the repaired command, unless recovery could
+not produce a new command, in which case the graph exits to
+\emph{vision/QA-check}. Both \emph{vision/QA-check} and
+\emph{success-finalize} are terminal nodes. In our runs
+$R_{\max}=3$, consistent with the two independent occurrences of
+\texttt{"Max recovery attempts (3) reached -- giving up."} observed in
+the logs. We summarize this as executor $\leftrightarrows$ detective
+$\to$ engineer $\to$ executor $\to$ (vision/QA-check $\mid$
+success-finalize), with the vision/QA-check branch taken by default
+and success-finalize reserved for configurations with vision QA
+disabled (Fig.~\ref{fig:architecture}, Algorithm~\ref{alg:orchestrator}).
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=1.1cm and 1.6cm,
+  agent/.style={rectangle, rounded corners=3pt, draw=black!70, thick, fill=gray!12, minimum width=3.0cm, minimum height=1.3cm, align=center, font=\small},
+  io/.style={rectangle, draw=black!60, fill=gray!8, minimum width=2.6cm, minimum height=0.9cm, align=center, font=\scriptsize},
+  decision/.style={diamond, draw=black!70, fill=gray!25, minimum width=2.0cm, align=center, font=\scriptsize, inner sep=1pt},
+  arrow/.style={-{Latex[length=2.2mm]}, thick}
+]
+
+\node[io] (bids) {BIDS Input\\(fMRI + sidecar JSON)};
+\node[agent, right=of bids] (config) {Config Agent\\RAG + rules\\$\rightarrow$ Docker command};
+\node[agent, right=of config] (exec) {Executor Agent\\runs pipeline,\\logs, retries};
+\node[decision, right=of exec, yshift=0cm] (fail) {Failure?};
+\node[agent, below=of fail] (diag) {Diagnostic Agent\\regex + LLM fallback\\root-cause identification};
+\node[agent, left=of diag] (recov) {Recovery Agent\\targeted fix,\\JSON repair, relaunch};
+\node[agent, right=of fail] (qa) {Vision / QA Agent\\masks, standard-space norm,\\voxel stats};
+\node[io, right=of qa] (out) {Validated Output\\PASS / WARN / FAIL};
+
+\draw[arrow] (bids) -- (config);
+\draw[arrow] (config) -- (exec);
+\draw[arrow] (exec) -- (fail);
+\draw[arrow] (fail) -- node[above,font=\scriptsize]{No} (qa);
+\draw[arrow] (qa) -- (out);
+\draw[arrow] (fail) -- node[right,font=\scriptsize]{Yes} (diag);
+\draw[arrow] (diag) -- (recov);
+\draw[arrow] (recov.north) to[out=90,in=180] (exec.west);
+
+\end{tikzpicture}%
+}
+\caption{Six-node LangGraph orchestration, redrawn from the compiled graph in
+\texttt{orchestrator.py} (\texttt{build\_graph}). The \emph{planner}
+(Config Agent) grounds command generation in fMRIPrep/BIDS documentation via
+RAG; the \emph{executor} runs the Dockerized pipeline. On success, control
+passes to \emph{vision/QA-check}, or bypasses it entirely to
+\emph{success-finalize} when vision QA is disabled by configuration. On
+failure, the graph retries through \emph{detective}
+(\texttt{diagnostic\_agent.py}) and \emph{engineer}
+(\texttt{recovery\_agent.py}) up to $R_{\max}$ times
+(\texttt{cfg.max\_recovery\_attempts}); any non-viable outcome along this
+loop -- diagnosis disabled, recovery disabled, no new command produced, or
+$R_{\max}$ reached -- routes directly to \emph{vision/QA-check} so partial
+results are still logged rather than the run terminating silently.
+\emph{Vision/QA-check} and \emph{success-finalize} are the graph's only two
+terminal nodes.}
+\label{fig:architecture}
+\end{figure*}
+
+\subsection{Agent roles}
+\begin{itemize}
+    \item \textbf{Config Agent.} Reads the BIDS dataset, checks completeness, and
+    uses retrieval-augmented generation over the official fMRIPrep and BIDS
+    specification manuals (via local sentence embeddings and a Chroma vector
+    store) to select flags for symmetric normalization (SyN)-based distortion correction -- for example, automatically appending
+    \texttt{-{}-use-syn-sdc} when fieldmaps are absent -- producing a
+    ready-to-run, fully config-driven Dockerized fMRIPrep command. Embeddings
+    are computed with \nolinkurl{sentence-transformers/all-MiniLM-L6-v2}
+    (\nolinkurl{HuggingFaceEmbeddings}, configured via
+    \nolinkurl{embeddings.model_name} and confirmed as the default and only
+    value in use -- no override was found in the project's config or
+    environment), using LangChain \texttt{1.2.10} / \texttt{langchain-core
+    1.2.13} / \nolinkurl{langchain-community} \texttt{0.4.1} with \texttt{chromadb
+    1.5.0}. Documentation in portable document format (PDF) is indexed via \texttt{PyPDFLoader} with no
+    additional text-splitting step, so the retrieval unit is one PDF page
+    rather than a fixed-size token/character chunk, and no chunk overlap is
+    applied. The retriever is instantiated with
+    \nolinkurl{vector_db.as_retriever()} and no explicit
+    \texttt{search\_kwargs} anywhere in the codebase; at the pinned versions
+    above this resolves to Chroma's \nolinkurl{similarity_search} default of
+    $k=4$ (verified via \texttt{inspect.signature}), so retrieval top-$k$ is
+    an inherited library default rather than a value the system sets
+    explicitly.
+    \item \textbf{Executor Agent.} Launches the Dockerized pipeline, streams and buffers logs in real time, and tracks retry attempts and elapsed run state for downstream agents.
+    \item \textbf{Diagnostic Agent.} Applies regular-expression (regex) heuristics for common failure signatures (missing metadata fields, out-of-memory (OOM) errors, FreeSurfer license or license-path errors) with a Groq-hosted LLM fallback, optionally grounded in indexed NeuroStars discussion threads, for cases outside the rule set.
+    \item \textbf{Recovery Agent.} Consumes the Diagnostic Agent's root-cause output and applies a targeted fix: removing a conflicting command-line flag, repairing a corrupted or incomplete BIDS sidecar JSON field, or inserting a fallback configuration, before triggering a relaunch through the Executor Agent. A rule-based, multi-rule priority system governs which repair is applied when multiple candidate fixes are available; if no pre-approved rule matches a given diagnosis, the Recovery Agent declines to modify the command rather than acting on unverified free-text diagnostic output (Section~\ref{sec:llm_case_studies}).
+    \item \textbf{Vision/QA check (\texttt{vision\_agent\_node}, within \texttt{orchestrator.py}).} A rule-based validation node, not a trained vision model, checks for expected files (brain mask and Montreal Neurological Institute (MNI)-normalized volume) and computes voxel-count ratios from Neuroimaging Informatics Technology Initiative (NIfTI) outputs via \texttt{nibabel}. Thresholds are read from \texttt{config.yaml} under four \texttt{qa.*} keys: \nolinkurl{qa.min_brain_mask_retention_ratio}, \nolinkurl{qa.max_brain_mask_retention_ratio}, \nolinkurl{qa.min_skull_strip_reduction}, and \nolinkurl{qa.max_skull_strip_reduction}, confirmed in \nolinkurl{config_loader.py} with no project- or environment-level override. The metrics and verdict rules are defined in Section~\ref{sec:qa_metrics}. A run without outputs after unsuccessful recovery is scored SKIP rather than assigned an image-quality verdict (Section~\ref{sec:llm_case_studies}).
+\end{itemize}
+
+% ===================== TABLE 6: FAILURE TAXONOMY =====================
+\begin{table*}[t]
+\centering
+\caption{Failure mode classification, diagnostic regex triggers, and remediation actions implemented across the multi-agent architecture. Success/failure outcomes for each failure mode are reported narratively in Section~\ref{sec:results} and Table~\ref{tab:decision_traces} rather than as a per-mode success-rate statistic here, because an earlier internal aggregation script (\texttt{extract\_recovery\_performance.py}) was found to count every dispatched \texttt{recovery\_applied} event as a success regardless of whether the subsequent relaunch actually completed, and a corrected, outcome-verified per-mode success-rate column is not yet available. Outcome-verified results for the two induced failure modes of the evaluation batch are given in Table~\ref{tab:batch}.}
+\label{tab:failure_taxonomy}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lP{3.4cm}cP{4.2cm}P{5.4cm}@{}}
+\toprule
+\textbf{Failure Domain} & \textbf{Specific Failure Mode} & \textbf{Prio.} & \textbf{Heuristic Trigger Pattern} & \textbf{Surgical Remediation Scope} \\
+\midrule
+BIDS Metadata & Missing repetition time ($\mathrm{TR}$) & 90 & 
+\tablecell{\texttt{repetition.?time|}\\ \texttt{missing.*TR}} & 
+\tablecell{Parse NIfTI header $\rightarrow$ write \texttt{TR};\\ append \texttt{--skip-bids-validation}} \\
+\addlinespace[5pt]
+BIDS Metadata & Invalid (unparseable) sidecar JSON & 106 & 
+\tablecell{\texttt{JSON\_INVALID|}\\ \texttt{JSONDecodeError|}\\ \texttt{decode JSON}} & 
+\tablecell{Quarantine unparseable per-subject\\ sidecar; BIDS inheritance then uses\\ the top-level task JSON} \\
+\addlinespace[5pt]
+BIDS Metadata & Missing Readout Timing & 100 & 
+\tablecell{\texttt{Missing readout time|}\\ \texttt{TotalReadoutTime}} & 
+\tablecell{Inject command-line parameter:\\ \texttt{--fallback-total-}\\ \texttt{readout-time 0.05}} \\
+\addlinespace[5pt]
+Distortion Corr. & Missing PhaseEncoding & 85 & 
+\tablecell{\nolinkurl{PhaseEncodingDirection}\\ \texttt{.*absent|SyN}} & 
+\tablecell{Drop \texttt{--use-syn-sdc};\\ inject \texttt{--ignore fieldmaps}} \\
+\addlinespace[5pt]
+Distortion Corr. & Fieldmap Inconsistency & 80 & 
+\tablecell{\texttt{fieldmap|SDC|}\\ \texttt{susceptibility}} & 
+\tablecell{Enforce \texttt{--ignore fieldmaps}\\ conditionally} \\
+\addlinespace[5pt]
+Resource Limits & Container OOM (Exit 137) & 95 & 
+\tablecell{\texttt{out of memory|oom|}\\ \texttt{exit code 137}} & 
+\tablecell{Inject \texttt{--low-mem}, clamp\\ \texttt{--mem\_mb 4000}, set \texttt{--nprocs 1}} \\
+\addlinespace[5pt]
+Environment & FreeSurfer License Missing & 70 & 
+\tablecell{\texttt{no such file.*license|}\\ \texttt{license.*not found}} & 
+\tablecell{Remap volume mount:\\ \texttt{-v license.txt:}\\ \texttt{/opt/freesurfer/...:ro}} \\
+\addlinespace[5pt]
+Environment & Interactive Terminal Error & 50 & 
+\tablecell{\texttt{tty|input device}\\ \texttt{is not a TTY}} & 
+\tablecell{Syntax-tree filter: purge interactive\\ flags (\texttt{-ti}, \texttt{-t}, \texttt{-i})} \\
+\addlinespace[5pt]
+Surface Recon. & Filesystem Naming Conflict & 60 & 
+\tablecell{\texttt{naming conflict|}\\ \texttt{FileExists|nogcareg}} & 
+\tablecell{Inject \texttt{--fs-no-reconall} to\\ bypass conflicting sub-stages} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\subsection{Orchestration logic}
+Algorithm~\ref{alg:orchestrator} summarizes the LangGraph state machine that coordinates the five agents. State is persisted across retries so that the Diagnostic and Recovery Agents can inspect the full history of prior attempts for a given subject, not just the most recent failure.
+
+\begin{algorithm}[t]
+\caption{Agentic orchestration loop (per subject)}
+\label{alg:orchestrator}
+\begin{algorithmic}[1]
+\Require BIDS subject directory $s$, max retries $R_{\max}$
+\Ensure QA verdict $v \in \{\text{PASS}, \text{WARN}, \text{FAIL}, \text{SKIP}\}$
+\State $r \gets 0$
+\State $cmd \gets \Call{ConfigAgent}{s}$ \Comment{RAG + rules over fMRIPrep/BIDS docs}
+\While{$r < R_{\max}$}
+    \State $(status, logs) \gets \Call{ExecutorAgent}{cmd}$
+    \If{$status = \text{SUCCESS}$}
+        \State $v \gets \Call{VisionQAAgent}{s}$
+        \Return $v$
+    \Else
+        \State $cause \gets \Call{DiagnosticAgent}{logs}$ \Comment{regex $\to$ LLM fallback}
+        \State $cmd \gets \Call{RecoveryAgent}{cmd, cause, s}$ \Comment{targeted repair, or unchanged if no rule matches}
+        \If{$cmd$ unchanged}
+            \State \textbf{break} \Comment{no matching fix rule; do not act on an unverified diagnosis}
+        \EndIf
+        \State $r \gets r + 1$
+    \EndIf
+\EndWhile
+\State \Return \text{SKIP} \Comment{exhausted retries or no fix available; no NIfTI outputs to score -- escalate for manual review}
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Design constraints, assumptions, and dependencies}
+\label{sec:constraints}
+Four constraints govern the system's design: (i)~\emph{determinism and reproducibility} -- outputs must be identical for identical inputs, and any learned policy components must be frozen at inference time; (ii)~\emph{auditability and provenance} -- every agent decision must be logged with an explicit rationale and be reversible, directly addressing the "black-box multiverse" risk identified in \citep{botvinik2020}; (iii)~\emph{analysis-agnostic optimization} -- agent objectives rely only on general, task-independent data-quality proxies rather than analysis-specific targets; and (iv)~\emph{backward compatibility} -- all agentic components are modular, optional, and non-disruptive to existing fMRIPrep deployments.
+
+The design further assumes partial observability (preprocessing quality can be inferred from quality-control (QC) artifacts and derived metrics), a learnable decision structure (expert QC judgments exhibit consistent, pattern-based structure), generalizable data-quality indicators across datasets, and an episodic decision process in which each subject or run constitutes an independent episode. Key external dependencies include reliable access to fMRIPrep-generated reports and confound files, a versioned and stable software stack (fMRIPrep, Nipype, Docker), and an external workflow-orchestration layer for job launch, retry management, and execution-state persistence.
+
+% ===================== 4. METHODS =====================
+\section{Dataset and Experimental Methodology}
+\label{sec:methods}
+
+\subsection{Use of large language models}
+The research system uses \texttt{openai/gpt-oss-120b} through the Groq application programming interface (API). In the Config Agent, the LLM supports command generation grounded in fMRIPrep and BIDS documentation; in the Diagnostic Agent, it provides an error-analysis fallback for cases outside the regular-expression rule set. In the evaluation batch (Section~\ref{sec:batch_protocol}) the Config Agent was run in its rule-based mode, and no LLM token usage was logged for any of the 52 runs.
+
+\subsection{Development dataset}
+Development used the publicly available OpenNeuro test-retest dataset \texttt{ds000114} \citep{gorgolewski2013} (digital object identifier (DOI): 10.18112/openneuro.ds000114.v1.0.1). The functional runs used here contain 184 volumes with $4\times4\times4$\,mm isotropic voxels and $\mathrm{TR}=2.5$\,s, acquired during a finger-foot-lips motor task. Development runs used Dockerized fMRIPrep (\texttt{nipreps/fmriprep}) images tagged 24.1.1 and \texttt{latest} (25.2.3 when checked); the version of each trace is stated where it is discussed, and the evaluation batch used 25.2.3 only. In the development phase, \texttt{sub-01} accounts for most of the 27 logged development, validation, and failure-injection runs in \texttt{run\_evaluation.csv}; \texttt{sub-02} and \texttt{sub-03} were each also processed (Supplementary Table S1, Runs 4, 5, 9, 10, and 12), and the remaining seven \texttt{ds000114} subjects were not used in development (Section~\ref{sec:threats}). All reported full-pipeline development results include both \texttt{ses-test} and \texttt{ses-retest}. A command-line interface (CLI) bug caused the rule-based Config Agent to omit the wrapper's \texttt{-{}-session} argument, while the LLM path generated the invalid \texttt{-{}-session-id} flag. With no valid session filter, fMRIPrep processed both sessions by default. The bug was corrected by wiring the rule-based argument to \texttt{-{}-session-label}, updating the LLM instructions, and validating generated flags against the official CLI flag list before execution.
+
+\subsection{Evaluation dataset and batch protocol}
+\label{sec:batch_protocol}
+The evaluation batch used the OpenNeuro Flanker dataset \texttt{ds000102} \citep{kelly2008}, which contains 26 subjects, each with a T1-weighted anatomical scan and two Flanker BOLD runs (Siemens Allegra, 3.0\,T, $\mathrm{TR}=2.0$\,s). Only run-1 of each subject was processed. The dataset provides BOLD metadata in a single top-level \texttt{task-flanker\_bold.json}, with no per-subject sidecars, no fieldmaps, and no \texttt{PhaseEncodingDirection}, \texttt{TotalReadoutTime}, or \texttt{SliceTiming} fields. The public task JSON contains a \texttt{CogAtlasID} value that the BIDS validator rejects as a malformed URI; this single entry was removed from every subject copy so that validator-enabled runs could be judged on the injected failure alone.
+
+The code and configuration were frozen before the batch (git tag \texttt{v2-freeze-batch}). The pipeline used Dockerized fMRIPrep 25.2.3 for every batch run, with \texttt{-{}-fs-no-reconall}, \texttt{-{}-low-mem}, \texttt{-{}-mem\_mb 4000}, \texttt{-{}-nprocs 1}, output space \texttt{MNI152NLin2009cAsym}, a readout-time fallback of 0.05\,s, rule-based command generation, and at most $R_{\max}=3$ attempts. A batch runner script, added after the tag, built a minimal BIDS copy per subject, applied the failure, ran the agentic pipeline, and appended one result row per subject and arm; a later revision of the runner changed only how HTML reports were archived. Runs were executed sequentially on a single laptop (8\,GB RAM, Docker memory limit 7.75\,GiB, x86-64 image emulated on an ARM host). Each subject was run under two arms:
+\begin{enumerate}
+    \item \textbf{PE arm (\texttt{PhaseEncodingDirection} incompatibility).} The Config Agent's pre-check, which normally withholds \texttt{-{}-use-syn-sdc} when \texttt{PhaseEncodingDirection} is absent, was switched off (\texttt{agents.syn\_sdc\_precheck: false}), so the generated command requested fieldmap-less SyN distortion correction and fMRIPrep failed on the absent field. Because the field is absent from the dataset itself, the same condition holds for all 26 subjects; this arm therefore tests whether one deterministic repair generalizes across brains, not 26 independent discoveries of a new fault. BIDS validation was skipped in this arm.
+    \item \textbf{JSON arm (unparseable sidecar).} The injector created a per-subject BOLD sidecar (the dataset has none) containing invalid JSON, with BIDS validation enabled and the pre-check on.
+\end{enumerate}
+Before the batch, two changes were made to the development code: the pre-check was extended to read the top-level task JSON (previously it inspected only per-subject sidecars, and therefore did not fire on these datasets), and a diagnosis rule and a repair rule for unparseable JSON were added (Table~\ref{tab:failure_taxonomy}).
+
+A third injection, removal of \texttt{RepetitionTime} from the task JSON, was tested on one subject (\texttt{sub-01}) before the batch and did not produce a failure (Section~\ref{sec:batch_results}); it was therefore not run on the full cohort.
+
+For each induced failure, we recorded (i)~whether the Diagnostic Agent correctly identified the root cause, (ii)~the specific repair action taken by the Recovery Agent, (iii)~whether the subsequent relaunch completed successfully -- verified against the \nolinkurl{execution_completed} event's status field and, where successful, an actual computed Vision/QA verdict, not merely the dispatch of a \texttt{recovery\_applied} event -- and (iv)~wall-clock time per run (Section~\ref{sec:batch_results}).
+
+% ===================== TABLE 7: DATASET CHARACTERISTICS =====================
+\begin{table*}[t]
+\centering
+\caption{Acquisition parameters and baseline metadata completeness. T1w: T1-weighted; BOLD: blood-oxygen-level-dependent; FSPGR: fast spoiled gradient-recalled echo; MPRAGE: magnetization-prepared rapid gradient echo; GE-EPI: gradient-echo echo-planar imaging; EPI: echo-planar imaging.}
+\label{tab:dataset_characteristics}
+\small
+\begin{tabular}{@{}P{3.6cm}P{5.2cm}P{5.2cm}@{}}
+\toprule
+\textbf{Parameter} & \textbf{Benchmark: \texttt{ds000114}} & \textbf{Synthetic: \texttt{bids\_input}} \\
+\midrule
+Dataset Accession & OpenNeuro \texttt{ds000114} (v1.0.1) & Local Synthetic Standard \\
+Scientific Paradigm & Test-retest reliability fMRI & Pipeline smoke test \& defect injection \\
+Sample Size Used in This Study & Development: $N=3$ (mostly \texttt{sub-01}; \texttt{sub-02} and \texttt{sub-03} in five runs) of 10 available; the multi-subject evaluation uses \texttt{ds000102} ($N=26$, Section~\ref{sec:batch_protocol}) & $N=1$ Reference Subject \\
+Session Hierarchy & 2 Sessions (\texttt{ses-test}, \texttt{ses-retest}) & 1 Flat Single Session \\
+Functional Tasks & 5 Motor/Language Tasks & Flanker Task (2 runs) \\
+Magnetic Field ($B_0$) & 3.0 Tesla (General Electric Discovery) & 3.0 Tesla Simulated \\
+Anatomical T1w Scan & 3D FSPGR, $1.0\times 1.0\times 1.0\,\text{mm}^3$ & 3D MPRAGE ($1.0\,\text{mm}^3$) \\
+Functional BOLD Scan & GE-EPI, $\mathrm{TR}=2.5\,\text{s}$, $4.0\,\text{mm}$ & 2D EPI, $\mathrm{TR}=2.0\,\text{s}$, $3.0\,\text{mm}$ \\
+Baseline Metadata Gaps & Missing PhaseEncoding, No SDC (organic) & Injected TR \& readout-timing errors \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Quality-assurance metrics}
+\label{sec:qa_metrics}
+The Vision/QA Agent checks output-file presence and non-zero voxel counts. Let $N_{\mathrm{mask}}$ and $N_{\mathrm{pre}}$ denote the reported brain-mask and preprocessed-image counts. The brain-mask retention ratio $r$ and reported skull-strip reduction $d$ are
+\begin{equation}
+\label{eq:qa_ratios}
+r=\frac{N_{\mathrm{mask}}}{N_{\mathrm{pre}}},
+\qquad d=1-r.
+\end{equation}
+The configured acceptance bands are $0.05\leq r\leq0.25$ and $0.75\leq d\leq0.95$. These complementary metrics are screening proxies, not independent evidence of anatomical accuracy. A missing preprocessed output is FAIL; a missing report, MNI-space image, or brain mask, or an out-of-band ratio, is WARN. The subject verdict is the worst-case rollup: FAIL if any check fails, otherwise WARN if any check warns, otherwise PASS. Unsuccessful recovery without outputs is SKIP, with no image-quality verdict computed.
+
+\subsection{Success definition and statistics}
+\label{sec:stats}
+For the evaluation batch, a subject-arm run counted as a verified recovery only if the first attempt failed, the final execution exited with status 0, and a Vision/QA verdict was computed; PASS and WARN are reported separately. The QA thresholds above were not changed after the first batch run. Verified recovery is reported as $k$ of $N$ subjects with exact Clopper--Pearson 95\% confidence intervals. Brain-mask retention and skull-strip reduction are summarized as mean $\pm$ sample SD over recovered runs, with the denominator stated. Subjects are the unit of analysis; the two arms share the same subjects and are not pooled.
+
+\subsection{Exploratory diagnostic accuracy evaluation}
+\label{sec:diagnostic_eval}
+
+To assess the Diagnostic Agent beyond the two induced 
+failure modes used in the evaluation batch, a separate 
+log-based diagnostic evaluation was conducted on 52 
+labelled fMRIPrep error logs. The evaluation comprised 
+22 internal development logs (own-seen set) and 30 
+external cases obtained from NeuroStars discussions 
+(held-out set).
+
+Each case was assigned a reference root-cause label 
+from a predefined taxonomy of 13 failure categories. 
+Two diagnostic configurations were compared: 
+(i) regular-expression-based diagnosis alone 
+(\texttt{regex\_only}), and 
+(ii) regular-expression-based diagnosis with an LLM 
+fallback (\texttt{regex\_llm\_fallback}). In the latter 
+configuration, the LLM was invoked only when no 
+diagnostic rule matched the input log.
+
+The root-cause text generated by the Diagnostic Agent 
+was automatically mapped to the predefined failure 
+categories using a keyword-based mapping function. 
+Manual prediction-label overrides were excluded from 
+the reported scores using the \texttt{--no-review} 
+option of the evaluation script.
+
+Evaluation metrics included rule coverage, accuracy 
+conditional on a rule firing, overall diagnostic 
+accuracy with abstentions counted as incorrect, and 
+LLM fallback accuracy on cases where the rules 
+abstained. Exact Clopper--Pearson 95\% confidence 
+intervals were computed for the reported proportions.
+
+This evaluation assessed diagnostic classification 
+rather than end-to-end preprocessing recovery. No 
+additional fMRIPrep executions or repair actions were 
+performed as part of this evaluation. Reference labels 
+were assigned by a single evaluator, and the results 
+are therefore treated as exploratory.
+
+% ===================== 5. RESULTS =====================
+\section{Results}
+\label{sec:results}
+
+\subsection{Quantitative output QA}
+Table~\ref{tab:qa} reports the QA metrics produced by the Vision/QA check for subject \texttt{sub-01} (both available sessions, real functional data, non-\texttt{-{}-sloppy}, \texttt{-{}-fs-no-reconall}) on \texttt{ds000114}. These values are specific to this dataset's acquisition parameters ($4\times4\times4$\,mm isotropic voxels) and this subject's anatomy; they are reported as a measured, dataset-specific, single-subject ($n=1$) representative outcome rather than a claimed universal property of the system. Multi-subject statistics are given in Section~\ref{sec:batch_results}.
+
+% ===================== TABLE 1: SINGLE-SUBJECT QA =====================
+\begin{table}[htbp]
+\centering
+\caption{Quantitative QA metrics for the single processed \texttt{ds000114} participant (\texttt{sub-01}), shown as a representative case. Full run-level metrics across all 27 logged runs, including repeated development and failure-injection trials, are reported in Supplementary Table S1.}
+\label{tab:qa}
+\small
+\begin{tabular}{@{}lc@{}}
+\toprule
+\textbf{Metric} & \textbf{sub-01} \\
+\midrule
+Raw voxels (non-zero) & 5,377,860 \\
+Preprocessed voxels (non-zero) & 10,194,543 \\
+Brain-mask voxels (non-zero) & 860,695 \\
+Brain-mask retention ratio & 8.4\% \\
+Skull-strip reduction & 91.6\% \\
+MNI-space normalization & Success \\
+Execution attempts & 2 \\
+QA verdict & PASS \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The subject received PASS: the expected outputs were present and the measured ratios satisfied Eq.~\ref{eq:qa_ratios} and the configured acceptance bands. Fig.~\ref{fig:run_qa} summarizes the QA labels across the 26 real-Docker logged runs (Run 1 is a mock run); detailed metrics and timings remain in Supplementary Table S1.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.5cm,y=0.22cm,font=\small]
+\foreach \tick in {0,3,6,9,12,15,18} {
+  \draw[gray!25] (0,\tick) -- (10.4,\tick);
+  \node[left] at (0,\tick) {\tick};
+}
+\draw[thick] (0,18.5) -- (0,0) -- (10.4,0);
+\node[rotate=90] at (-1.05,9) {Number of logged runs};
+\filldraw[fill=gray!70,draw=black!70] (0.7,0) rectangle (2.1,16);
+\filldraw[fill=gray!40,draw=black!70] (3.3,0) rectangle (4.7,1);
+\draw[black!70,thick] (5.9,0) -- (7.3,0);
+\filldraw[fill=gray!15,draw=black!70] (8.5,0) rectangle (9.9,9);
+\foreach \position/\count/\verdict in {1.4/16/PASS,4/1/WARN,6.6/0/FAIL,9.2/9/SKIP} {
+  \node[above] at (\position,\count) {\count};
+  \node[below] at (\position,0) {\verdict};
+}
+\end{tikzpicture}
+\caption{QA labels counted from the 26 real-Docker rows of Supplementary Table S1 (Run 1 is a mock run and is excluded): 16 PASS, 1 WARN, no FAIL, and 9 SKIP. SKIP denotes runs without outputs to evaluate, not acceptable output quality. These repeated development and failure-injection runs are not independent participants or a population-level recovery-rate estimate.}
+\label{fig:run_qa}
+\end{figure}
+
+\subsection{Multi-subject evaluation on \texttt{ds000102}}
+\label{sec:batch_results}
+Table~\ref{tab:batch} summarizes the evaluation batch (Section~\ref{sec:batch_protocol}). In the PE arm, all 26 subjects failed on the first attempt with the SyN/\texttt{PhaseEncodingDirection} error; the Diagnostic Agent matched the rule-based pattern, the Recovery Agent removed \texttt{-{}-use-syn-sdc} and added \texttt{-{}-ignore fieldmaps}, and the second attempt exited with status 0 and QA PASS in 26 of 26 subjects (exact 95\% CI 86.8--100\%). In the JSON arm, all 26 subjects failed on the first attempt with a JSON decoding error, the Recovery Agent quarantined the unparseable sidecar so that BIDS inheritance used the top-level task JSON, and the second attempt exited with status 0 and QA PASS in 26 of 26 subjects (86.8--100\%). No run ended in WARN, FAIL, or SKIP, no subject required a third attempt, and no subject is excluded from the table. Recovered runs yielded $14.7\pm1.3\%$ brain-mask retention (range 12.5--18.0\%) and $85.3\pm1.3\%$ skull-strip reduction in each arm ($n=26$), all within the configured acceptance bands. The two arms give near-identical image metrics because both end in the same preprocessing without distortion correction. These retention values differ from the $\approx$9\% observed on \texttt{ds000114} and are dataset-specific. Per-subject results are listed in Supplementary Table S2.
+
+All 52 batch runs used rule-based command generation, and no LLM token usage was logged; the diagnoses and repairs were therefore produced by the deterministic rule path, and the batch does not evaluate the LLM-assisted components. In the batch, rule-based diagnosis took $0.003\pm0.002$\,s and repair $0.004\pm0.002$\,s per run, and the logged orchestration overhead was $0.52\pm0.23$\,s (median 0.56\,s) against a median fMRIPrep time of 4,693\,s (about 0.01\%). Because both failures are induced (the PE condition holds for every subject and the JSON defect is injected identically), the confidence interval reflects repeatability of the same repair across subjects, not the rate at which the system would handle previously unseen faults.
+
+Median wall-clock time per run was 4,439\,s (interquartile range 3,627--5,468\,s) in the PE arm and 5,226\,s (3,821--5,584\,s) in the JSON arm. Three runs (one PE, two JSON) recorded 48,435--55,758\,s because the host laptop entered sleep during execution; these wall-clock values include idle time and should not be read as compute time.
+
+\textbf{Missing \texttt{RepetitionTime}.} A missing-\texttt{RepetitionTime} arm could not be evaluated as a recovery task. With \texttt{RepetitionTime} removed from the top-level task JSON of \texttt{ds000102} (\texttt{sub-01}), fMRIPrep 25.2.3 completed on the first attempt with QA PASS (14.5\% retention) and BIDS validator version 1.14.10 raised no error for the missing field. We therefore report no $k$-of-$N$ recovery rate for this mode, and the development-phase \texttt{RepetitionTime} trace below is a single-subject development observation not reproduced by the batch.
+
+\begin{table*}[t]
+\centering
+\caption{Evaluation batch on \texttt{ds000102} (26 subjects, run-1 only, fMRIPrep 25.2.3, code frozen at tag \texttt{v2-freeze-batch}). Verified recovery: first attempt failed, final exit status 0, and QA verdict PASS or WARN computed. Both failures are induced. CI: exact Clopper--Pearson 95\% interval. Retention and reduction: mean $\pm$ sample SD over recovered runs ($n=26$ per arm).}
+\label{tab:batch}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lP{4.3cm}ccccccc@{}}
+\toprule
+\textbf{Arm} & \textbf{Induced failure} & \textbf{$N$} & \textbf{Attempts} & \textbf{Recovered (PASS)} & \textbf{Recovered (WARN)} & \textbf{95\% CI} & \textbf{Retention (\%)} & \textbf{Reduction (\%)} \\
+\midrule
+PE & Fieldmap-less SyN requested, \texttt{PhaseEncodingDirection} absent & 26 & 2 (all) & 26/26 & 0/26 & 86.8--100\% & $14.7\pm1.3$ & $85.3\pm1.3$ \\
+JSON & Unparseable per-subject sidecar JSON & 26 & 2 (all) & 26/26 & 0/26 & 86.8--100\% & $14.7\pm1.3$ & $85.3\pm1.3$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\subsection{Recovery in development traces}
+Two decision traces demonstrate verified end-to-end recovery without manual input: an injected missing-\texttt{RepetitionTime} trial on fMRIPrep 24.1.1 (Trace~1, a version-specific observation) and a Config-Agent-induced \texttt{PhaseEncodingDirection} incompatibility (Trace~2, Table~\ref{tab:decision_traces}). Each is corroborated by a successful \nolinkurl{execution_completed} event and a computed Vision/QA PASS verdict, not merely a dispatched repair action.
+
+\textbf{Failure 1 (missing \texttt{PhaseEncodingDirection}, induced by the Config Agent).} The dataset lacks the field, and at the time the Config Agent's pre-check, which inspected only per-subject sidecars, did not withhold \texttt{-{}-use-syn-sdc}. The Diagnostic Agent correctly identified a SyN distortion-correction incompatibility arising from the missing field. The Recovery Agent removed the conflicting \texttt{-{}-use-syn-sdc} flag, added a fallback fieldmap configuration, and relaunched the pipeline. The relaunched run completed successfully on the second attempt (Run 23, Supplementary Table S1), yielding the PASS-verdict results in Table~\ref{tab:qa}. A further run under the missing-TR injection configuration (Run 21) failed on the same SyN error and recovered with the same repair (retention 9.07\%, reduction 90.93\%).
+
+\textbf{Failure 2 (injected missing \texttt{RepetitionTime}, fMRIPrep 24.1.1, version-specific).} In a logged trial on fMRIPrep 24.1.1 (\texttt{run\_id 20260827T122711Z\_9a8494fd}, not a row of Table S1), attempt 1 failed and was diagnosed as the SyN/\texttt{PhaseEncodingDirection} error; the SyN repair was applied. Attempt 2 failed and was diagnosed as missing \texttt{RepetitionTime}; the Recovery Agent reconstructed the field from the NIfTI header (Trace~1, Table~\ref{tab:decision_traces}). Attempt 3 exited with status 0 and QA PASS (retention 8.61\%, reduction 91.39\%). This trace is a single-subject observation tied to that fMRIPrep version: on fMRIPrep 25.2.3, removing \texttt{RepetitionTime} did not cause a failure (Section~\ref{sec:batch_results}).
+
+Section~\ref{sec:llm_case_studies} reports the development episodes without verified recovery, including the three unsuccessful traces in Table~\ref{tab:decision_traces}.
+
+% ===================== TABLE 4: DECISION TRACES =====================
+\begin{table*}[t]
+\centering
+\caption{Representative step-by-step agent decision traces. Outcomes are reported as verified only where an \texttt{execution\_completed} event shows a successful exit status \emph{and} a computed Vision/QA verdict exists; traces without both are reported as their true outcome (failed relaunch or misdiagnosed halt) rather than as a success.}
+\label{tab:decision_traces}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lP{2.4cm}P{4.2cm}P{4.6cm}P{4.6cm}@{}}
+\toprule
+\textbf{Trace} & \textbf{Failure Scenario} & \textbf{Error Snippet / Root Cause} & \textbf{Agent Remediation Action} & \textbf{Verified Outcome} \\
+\midrule
+\textbf{1} & \tablecell{Injected missing $\mathrm{TR}$\\ (fMRIPrep 24.1.1;\\ version-specific)} & \tablecell{Attempt 1: \texttt{SyN SDC requires}\\\texttt{PhaseEncodingDirection};\\attempt 2: \texttt{Missing}\\\texttt{RepetitionTime in BIDS metadata}} & \tablecell{Attempt 1: drop \texttt{--use-syn-sdc},\\add \texttt{--ignore fieldmaps};\\attempt 2: write $\mathrm{TR}$ from NIfTI\\header into the sidecar} & \tablecell{\textbf{VERIFIED SUCCESS:}\\\nolinkurl{execution_completed} exit 0\\on attempt 3; real QA: PASS\\(run \nolinkurl{20260827T122711Z_9a8494fd}).} \\
+\addlinespace[6pt]
+\textbf{2} & \tablecell{SyN without\\PhaseEncoding} & \tablecell{\texttt{Fieldmap-less SyN}\\\texttt{requested, but}\\\nolinkurl{PhaseEncodingDirection}\\\texttt{is absent}} & \tablecell{Purge \texttt{--use-syn-sdc};\\inject \texttt{--ignore fieldmaps}} & \tablecell{\textbf{VERIFIED SUCCESS:}\\\nolinkurl{execution_completed} exit 0;\\real QA: PASS (Run 23).} \\
+\addlinespace[6pt]
+\textbf{3} & \tablecell{Injected TR trial,\\then container OOM} & \tablecell{Attempt 1: \texttt{Missing}\\\texttt{RepetitionTime in BIDS metadata};\\attempt 2: \texttt{OUT-OF-MEMORY crash}} & \tablecell{Attempt 1: TR repair;\\attempt 2: inject \texttt{--low-mem};\\clamp \texttt{--mem\_mb 4000};\\set \texttt{--nprocs 1}} & \tablecell{\textbf{PARTIAL / FAILED RECOVERY:}\\both repairs applied; attempt 3\\failed (exit 1); retry limit\\reached. No QA computed.} \\
+\addlinespace[6pt]
+\textbf{4} & \tablecell{Missing Readout\\Timing} & \tablecell{\texttt{Missing readout time info;}\\\texttt{TotalReadoutTime required}} & \tablecell{Inject CLI fallback parameter:\\\texttt{--fallback-total-}\\\texttt{readout-time 0.05}} & \tablecell{\textbf{FAILED RECOVERY:}\\Repair applied, but relaunch\\exhausted all 3 attempts\\(exit code 2). QA skipped.} \\
+\addlinespace[6pt]
+\textbf{5} & \tablecell{Host Platform\\(misdiagnosis)} & \tablecell{\texttt{Image platform linux/amd64}\\\texttt{does not match host arm64}} & \tablecell{No fix rule matched; Recovery\\Agent left command unchanged;\\loop halted} & \tablecell{\textbf{MISDIAGNOSIS AND HALTED RECOVERY:}\\True cause was a $\sim$4h OOM\\crash (Case B); LLM fixated on\\benign platform notice in log.\\No QA computed.} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+Fig.~\ref{fig:demo_dseg} and Fig.~\ref{fig:demo_mni} show representative output artifacts generated during system operation.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{C.png}
+\caption{Representative anatomical preprocessing and tissue segmentation generated by fMRIPrep on \texttt{ds000114} (\texttt{sub-01}). Orthogonal slice montage displaying axial (top), sagittal (middle), and coronal (bottom) views of the T1w anatomical reference with overlaid pial/brain-mask contours (red) and white-matter/gray-matter boundaries (blue). The contours show the skull-strip boundary (91.6\% skull-strip reduction) and cortical boundaries, produced without manual intervention.}
+\label{fig:demo_dseg}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{D.png}
+\caption{Representative spatial normalization to standard template space on \texttt{ds000114} (\texttt{sub-01}). Orthogonal slice montage showing the nonlinear alignment of the anatomical reference into the \texttt{MNI152NLin2009cAsym} standard stereotaxic space.}
+\label{fig:demo_mni}
+\end{figure*}
+
+\subsection{Development case studies: LLM-assisted failures and partial recoveries}
+\label{sec:llm_case_studies}
+Four representative development episodes illustrate the system's limitations: Traces~3--5 in Table~\ref{tab:decision_traces} (Trace~5 is Case~B below), and the configuration failure in Case~A. The LLM-enabled agents used \texttt{openai/gpt-oss-120b} through the Groq application programming interface (API). These four are selected examples; the complete accounting of development runs without verified recovery is given next.
+
+\textbf{Accounting of runs without verified recovery.} Nine of the 27 rows of Supplementary Table S1 end in SKIP (no outputs to score): Run~2 (Trace~4, missing readout timing; repair applied, relaunch failed on all 3 attempts); Runs~15--20 (six repeated development attempts handled by the same SyN/\texttt{PhaseEncodingDirection} repair as Trace~2; Run~15 was diagnosed as a generic fieldmap/distortion-correction error and Runs~16--20 as the SyN/\texttt{PhaseEncodingDirection} error; the relaunch did not complete, unlike Run~23, and a separate root cause for each relaunch failure was not established); Run~25 (Case~A: a single attempt that ended after 13.8\,s on an invalid \texttt{-{}-session-id} flag generated by the LLM; no rule matched the diagnosis and the command was left unchanged); and Run~26 (Trace~5/Case~B, OOM misdiagnosed as a platform warning). Trace~3 is a further logged trial (\texttt{run\_id 20260829T175552Z\_0071b161}) that is not one of the 27 rows of Table S1. In total, therefore, the development record contains ten episodes without verified recovery (nine SKIP rows plus Trace~3), of which Run~2 (Trace~4), Run~25 (Case~A), Run~26 (Trace~5/Case~B), and Trace~3 are discussed in detail below. Runs~15--20 are tabulated but are not otherwise discussed. The verified development recoveries are Trace~1 (\texttt{run\_id 20260827T122711Z\_9a8494fd}, outside Table S1), Trace~2 (Run~23), and Run~21, a further SyN/\texttt{PhaseEncodingDirection} recovery.
+
+\textbf{Trace 3 (injected-TR trial followed by OOM, partial recovery).} A logged trial (\texttt{run\_id 20260829T175552Z\_0071b161}) failed on attempt 1 and was diagnosed as missing \texttt{RepetitionTime}; a TR repair was applied. Attempt 2 failed again and was diagnosed by the regex heuristic as an out-of-memory crash; the Recovery Agent applied the matched fix (\texttt{--low-mem}, \texttt{--mem\_mb 4000}, \texttt{--nprocs 1}) and relaunched. Attempt 3 also failed (the logged exit code of each failed attempt was 1), the retry ceiling $R_{\max}=3$ was reached, and the run ended with \texttt{final\_status: failed}; no Vision/QA event was computed because no usable output existed, and the cause of the final failure was not diagnosed. This is an example of two matched repairs not translating into a successful outcome.
+
+\textbf{Trace 4 (missing readout timing, failed recovery).} A real run (Row 2, Supplementary Table S1) encountered a missing-readout-timing failure. The Recovery Agent correctly applied the matched fix (\texttt{--fallback-total-readout-time 0.05}) and triggered a relaunch, which failed with exit code 2 on all 3 attempts; the run's own \texttt{qa\_summary} field records \texttt{skipped}. A separate, unrelated run (Row 13, \texttt{ds000114\_bad\_readout\_01}) used the same flag as a pre-configured baseline from the first attempt (no in-loop recovery involved) and did reach a real PASS verdict; that baseline run should not be read as evidence that the in-loop dynamic recovery path for this failure mode succeeds.
+
+\textbf{Trace 5 (platform-warning misdiagnosis).} Run \texttt{20260829T073848Z\_8aaa99cb} is documented as Case~B below; it is a diagnostic failure, not intentional detection of a non-repairable fault.
+
+\textbf{Case A: hallucinated command-line flag (Table S1, Run 25).} On an anatomical-only validation run, the Config Agent's LLM-generated command included the argument \texttt{-{}-session-id retest}, which is not a valid fMRIPrep flag; the correct argument is \texttt{-{}-session-label}. Execution failed immediately with \texttt{fmriprep: error: unrecognized arguments:} \nolinkurl{--session-id} \texttt{retest}. The Diagnostic Agent's LLM call, on this occasion, correctly identified the root cause and proposed the valid flag name (\texttt{-{}-session-label}) as the fix -- a case in which the diagnostic LLM call outperformed the generative LLM call on the same underlying fact. Critically, the Recovery Agent applied a rule-gated policy rather than executing the LLM-proposed textual fix directly: no pre-approved fix rule matched this diagnosis, so the Recovery Agent declined to modify the command and the orchestrator halted the retry loop with an explicit \texttt{no fix rule matched the diagnosis} log entry, rather than acting on an unverified LLM suggestion.
+
+\textbf{Case B: omitted flag leading to resource exhaustion and a misdiagnosis.} On a subsequent full (non-\texttt{-{}-sloppy}) run, the LLM-generated command omitted the \texttt{-{}-fs-no-reconall} flag present in every rule-based command generated during this study, causing fMRIPrep to attempt full FreeSurfer cortical surface reconstruction under a memory ceiling (\texttt{-{}-mem\_mb 4000}) that was sized for the lighter, no-reconstruction workload. After approximately four hours of execution, the process was terminated by the operating system's out-of-memory killer (\texttt{Killed}), producing a missing-intermediate-file error (\texttt{FileNotFoundError} for a \texttt{.lta} transform file) as a downstream symptom. The Diagnostic Agent's LLM call, however, attributed the failure to an unrelated and consistently-present benign warning (a \texttt{linux/amd64} vs.\ \texttt{linux/arm64} Docker platform-emulation notice that appeared identically in every run, including all successful ones) rather than to the actual out-of-memory evidence present in the same log; this is the same underlying run reported as Trace 5 above. As in Case A, the Recovery Agent found no matching fix rule for this diagnosis and halted rather than acting on it.
+
+\textbf{Interpretation.} These episodes expose three coverage limits: invalid or omitted configuration flags, diagnosis driven by irrelevant log lines, and secondary failures after a correct repair. Rule-gating prevents unmatched textual suggestions from being executed, but does not guarantee recovery. An implemented safety net now validates generated flags against \texttt{data/fmriprep\_cli\_flags.txt} and falls back to rule-based generation if a flag is unrecognized. This addresses Case~A, but not the misdiagnosis in Case~B or compound failures such as Trace~3 (Section~\ref{sec:discussion}).
+
+% ===================== TABLE 5: RESOURCE METRICS =====================
+\begin{table*}[t]
+\centering
+\caption{System resource utilization and agent orchestration overhead across benchmark runs. LLM API cost is a formula-based estimate from Groq's published per-token pricing for \texttt{openai/gpt-oss-120b}, not an invoiced billing figure. The values were measured on early development runs that used the LLM path and are not from the evaluation batch; the overhead-ratio row is reported as originally logged and does not equal the ratio of the two means above it ($5.1/1428.5\approx0.36\%$).}
+\label{tab:resource_metrics}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Metric Parameter} & \textbf{Unit} & \textbf{Measured Value (Mean $\pm$ standard deviation)} \\
+\midrule
+Prompt tokens per LLM call & Tokens & $1,546.3 \pm 312.4$ \\
+Completion tokens per LLM call & Tokens & $701.5 \pm 184.2$ \\
+Total tokens per pipeline run & Tokens & $2,247.8 \pm 425.1$ \\
+LLM API cost per run (estimated, \texttt{openai/gpt-oss-120b}) & US dollars & \textbf{\$0.00064 $\pm$ \$0.00018 (est.)} \\
+Cumulative benchmark suite LLM cost (estimated) & US dollars & \textbf{\$0.0213 (est., not billed)} \\
+Diagnostic Agent latency ($T_{\text{diag}}$) & Seconds & $2.052 \pm 1.841$ \\
+Recovery Agent repair latency ($T_{\text{rec}}$) & Seconds & $0.0141 \pm 0.0182$ \\
+Config Agent generation latency ($T_{\text{config}}$) & Seconds & $2.192 \pm 0.845$ \\
+Post-run QA decision latency ($T_{\text{qa}}$) & Seconds & $0.842 \pm 0.210$ \\
+Total agent orchestration overhead ($T_{\text{orch}}$) & Seconds & \textbf{5.100 $\pm$ 2.450} \\
+fMRIPrep CLI execution time per subject & Seconds & $1,428.5 \pm 684.2$ \\
+\textbf{Orchestration overhead ratio ($T_{\text{orch}}/T_{\text{total}}$)} & \textbf{Percentage} & \textbf{0.24\% $\pm$ 0.11\%} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\subsection{Exploratory diagnostic accuracy results}
+\label{sec:diagnostic_results}
+
+Table~\ref{tab:diagnostic_accuracy} summarizes the 
+performance of the Diagnostic Agent on 52 labelled 
+fMRIPrep error logs, comprising 22 internal development 
+logs and 30 held-out NeuroStars cases.
+
+On the internal development set, the rule-based 
+Diagnostic Agent achieved a coverage of 86\% (19/22), 
+with 15 of the 19 matched cases correctly classified 
+(79\%). Overall diagnostic accuracy increased from 
+68\% (15/22) with rules alone to 73\% (16/22) when 
+the LLM fallback was enabled.
+
+Performance was substantially lower on the held-out 
+NeuroStars cases. The rules matched 15 of 30 cases 
+(50\%), but only three of these diagnoses were correct 
+(20\%). Overall accuracy increased from 10\% (3/30) 
+with rules alone to 23\% (7/30) with the LLM fallback. 
+Among the 15 held-out cases where the rules abstained, 
+the LLM correctly classified four (27\%).
+
+Across all 52 cases, overall diagnostic accuracy 
+increased from 35\% (18/52) to 44\% (23/52) with the 
+addition of the LLM fallback. Although the fallback 
+provided additional diagnostic coverage, its accuracy 
+on previously unmatched cases remained limited 
+(5/18, 28\%).
+
+\begin{table*}[t]
+\centering
+\caption{Exploratory diagnostic performance on 52 
+labelled fMRIPrep error logs. Results are reported 
+as counts and percentages, with exact Clopper--Pearson 
+95\% confidence intervals in parentheses. Manual 
+prediction-label overrides were excluded. Abstentions 
+are counted as incorrect in overall accuracy.}
+\label{tab:diagnostic_accuracy}
+\small
+\begin{tabular}{@{}P{4.5cm}ccc@{}}
+\toprule
+\textbf{Metric} &
+\textbf{Own logs ($N=22$)} &
+\textbf{Held-out ($N=30$)} &
+\textbf{All ($N=52$)} \\
+\midrule
+
+Rule coverage &
+19/22 = 86\% &
+15/30 = 50\% &
+34/52 = 65\% \\
+& (65--97\%) & (31--69\%) & (51--78\%) \\
+\addlinespace[5pt]
+
+Rule precision when fired &
+15/19 = 79\% &
+3/15 = 20\% &
+18/34 = 53\% \\
+& (54--94\%) & (4--48\%) & (35--70\%) \\
+\addlinespace[5pt]
+
+Rules-only overall accuracy &
+15/22 = 68\% &
+3/30 = 10\% &
+18/52 = 35\% \\
+& (45--86\%) & (2--27\%) & (22--49\%) \\
+\addlinespace[5pt]
+
+Rules + LLM fallback accuracy &
+16/22 = 73\% &
+7/30 = 23\% &
+23/52 = 44\% \\
+& (50--89\%) & (10--42\%) & (30--59\%) \\
+\addlinespace[5pt]
+
+LLM accuracy on abstained cases &
+1/3 = 33\% &
+4/15 = 27\% &
+5/18 = 28\% \\
+& (1--91\%) & (8--55\%) & (10--53\%) \\
+
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Error analysis revealed that broad keyword-based 
+diagnostic rules could match incidental log content 
+rather than the underlying failure. For example, 
+references to fieldmaps in command-line usage text 
+could trigger a fieldmap-related diagnosis even when 
+the actual failure was unrelated to distortion 
+correction.
+
+The difference between internal and held-out 
+performance indicates limited generalization of the 
+current diagnostic rules. These findings also show 
+that rule gating, while preventing the direct 
+execution of unmatched LLM suggestions, does not 
+guarantee that a matched repair is appropriate for 
+the underlying failure. The reported results measure 
+diagnostic classification accuracy and should not be 
+interpreted as recovery success rates.
+
+% ===================== 6. DISCUSSION =====================
+\section{Discussion}
+\label{sec:discussion}
+
+The main lesson of this study concerns where the LLM components needed constraint. In development, the generative LLM produced an invalid command-line flag (Case~A) and omitted the \texttt{-{}-fs-no-reconall} flag used in every rule-based command (Case~B), and the diagnostic LLM attributed the resulting out-of-memory crash to a benign platform warning present in every run (Case~B). Requiring each repair to match a pre-approved rule prevented these outputs from being executed, at the cost of halting the run. The evaluation batch shows that deterministic rules transfer across subjects once a failure is characterized. Together, these results support a division of labour in which deterministic rules perform repairs and LLM output remains advisory until it matches a rule.
+
+The exploratory diagnostic evaluation further supports 
+the need for constrained recovery. Although the LLM 
+fallback increased held-out diagnostic accuracy from 
+10\% to 23\%, both configurations exhibited limited 
+generalization to external cases. Broad diagnostic 
+patterns may also trigger inappropriate repair rules 
+when incidental log content is mistaken for the root 
+cause. Rule gating is therefore a necessary constraint 
+on repair execution, but is not sufficient to guarantee 
+the correctness or scientific appropriateness of a 
+repair.
+
+The closed-loop, multi-agent design offers four principal benefits over a static pipeline. \emph{Handling variability}: the Config Agent dynamically selects appropriate flags per dataset rather than relying on a single fixed invocation. \emph{Scalability}: because the recovery loop requires no human approval for routine, well-characterized failures, the architecture is designed for batch processing without a human in the loop; this was tested here on 26 subjects. \emph{Explainability}: every Diagnostic and Recovery Agent decision is logged with an explicit rationale, making the system's behavior auditable -- a property we consider a prerequisite, not an optional feature, for any eventual clinical-adjacent use. Concretely, this auditability was load-bearing in practice: in the case studies reported in Section~\ref{sec:llm_case_studies} where a diagnosis was unmatched or unverified, the Recovery Agent's requirement that a proposed fix match a pre-approved rule -- rather than executing free-text LLM output directly -- prevented an incorrect or unverified repair from being applied, at the cost of halting the retry loop rather than proceeding on an unverified basis. One development run is an exception: on \texttt{sub-02} (\texttt{run\_id 20260830T134927Z\_9afa8c78}) the diagnosis was empty, yet a TR repair rule was applied and the command was changed; the run failed on all three attempts, and its underlying cause was a container out-of-memory kill whose crash-file text had not reached the Diagnostic Agent. Passing fMRIPrep crash-file text to the diagnosis was added before the evaluation batch. \emph{Reduced human bias}: automating parameter and repair decisions removes a documented source of inter-operator variability in preprocessing choices \citep{botvinik2020}.
+
+Several limitations remain. \emph{Computational cost}: the RAG-plus-rules design incurs LLM inference overhead, while future learned policies would introduce additional training costs \citep{strubell2019}. \emph{Verdict definition}: quality proxies may not faithfully track signal integrity; optimizing them too aggressively risks discarding genuine neural signal \citep{churchill2015}. \emph{Diagnostic and recovery coverage}: in the evaluation batch all 52 induced failures were recovered by deterministic rules, whereas the development record contains ten episodes without verified recovery, exposing unresolved configuration, misdiagnosis, and compound-failure risks (Section~\ref{sec:llm_case_studies}). A correct primary repair does not guarantee successful completion, and neither the batch nor the case studies estimate population-level reliability. \emph{Integration complexity}: agentic components must remain additive to fMRIPrep's modular architecture and output provenance, consistent with Section~\ref{sec:constraints}.
+
+\subsection{Threats to validity}
+\label{sec:threats}
+The development validation covers \texttt{ds000114} only: most of the 27 logged runs are of \texttt{sub-01}, \texttt{sub-02} and \texttt{sub-03} appear in five of them, and the other seven subjects were not used. The evaluation batch adds 26 subjects from a second dataset, \texttt{ds000102}, which is a more substantial evidence base but still has clear limits: a single dataset, scanner, and acquisition protocol; one BOLD run per subject; two induced failure modes; and a single laptop-class execution environment. Both batch failures are induced, and the \texttt{PhaseEncodingDirection} condition is a dataset-wide property that is identical for every subject, so the $k$-of-$N$ results measure whether deterministic rules transfer across subjects and do not measure the discovery or handling of unforeseen faults. With 26 of 26 recoveries, the exact 95\% lower confidence bound is 86.8\%. The batch used rule-based command generation and logged no LLM usage, so the RAG Config Agent and the LLM diagnostic fallback were not evaluated at cohort scale. A missing-\texttt{RepetitionTime} failure did not occur on fMRIPrep 25.2.3 and is therefore not covered. The reported development recovery successes (Table~\ref{tab:decision_traces}, Traces 1--2) and failures (Traces 3--5) should be read as detailed case studies of specific failure modes rather than as population-level success-rate statistics; the ``100\% success'' framing used in an earlier internal draft of this table was found, on audit, to reflect a script that counted dispatched repair actions rather than verified outcomes, and has been corrected throughout this version. Generalizability beyond these datasets and failure modes is untested. Validation on additional datasets (e.g., HCP, UK Biobank), organically occurring failures, repeated trials per failure mode, and systematic comparison against manual-expert repair baselines would be needed to support stronger generalizability claims.
+
+The exploratory diagnostic evaluation is additionally 
+limited by its small sample size, single-evaluator 
+reference labels, and automatic keyword-based mapping 
+of diagnostic text to failure categories. Consequently, 
+classification errors may arise from either the 
+Diagnostic Agent or the label-mapping procedure. The 
+internal development logs may overlap with cases that 
+informed rule construction, while the NeuroStars cases 
+may vary in log completeness and reported root-cause 
+evidence. The reference root-cause labels were not 
+independently validated, and some NeuroStars discussions 
+may contain incomplete or inconclusive evidence regarding 
+the underlying failure. The reported diagnostic accuracy 
+should therefore be interpreted as exploratory agreement 
+with the assigned reference labels rather than definitive 
+root-cause identification accuracy. Independent annotation 
+and a larger external benchmark are needed to establish 
+diagnostic reliability.
+
+% ===================== 7. CONCLUSION =====================
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+We presented a five-agent, LangGraph-orchestrated wrapper around fMRIPrep for documentation-grounded configuration, execution, rule-gated recovery, and output QA. In a frozen-code evaluation on 26 subjects from \texttt{ds000102}, two induced failure modes (a fieldmap-less SyN request without \texttt{PhaseEncodingDirection}, and an unparseable sidecar JSON) were each repaired by deterministic rules without human intervention in 26 of 26 subjects (exact 95\% CI 86.8--100\%), reaching verified completion with PASS verdicts. A missing-\texttt{RepetitionTime} injection did not cause failure and was not evaluated further. The development phase also recorded ten episodes without verified recovery, delimiting the current recovery coverage; in two of them, LLM-assisted configuration or diagnosis produced an invalid flag or a misdiagnosis, which rule gating prevented from being executed. These results support rule-gated, auditable recovery as a design principle for LLM-assisted preprocessing tools, not a claim of general reliability.
+
+A separate evaluation on 52 labelled fMRIPrep failure 
+and troubleshooting cases revealed limited diagnostic 
+generalization, with held-out accuracy of 10\% for 
+rules alone and 23\% with LLM fallback. These findings 
+reinforce the need for constrained repair execution, 
+improved diagnostic specificity, and independent 
+validation before broader deployment.
+
+Future work will pursue four directions: (i)~replacing or augmenting the current rule-based Config and Recovery Agents with a reinforcement-learning policy that treats preprocessing as a sequential decision problem with rewards grounded in signal-to-noise ratio and downstream reproducibility metrics, while preserving the frozen-at-inference determinism constraint of Section~\ref{sec:constraints}; (ii)~scaling evaluation to a substantially larger and more diverse cohort (e.g., subsets of OpenNeuro, HCP, or UK Biobank) with repeated failure-injection trials, mechanically aggregated (not hand-edited) from raw execution logs, to report statistically meaningful, outcome-verified recovery-rate and diagnostic-accuracy metrics; (iii)~extending the Diagnostic Agent's coverage to additional real-world failure classes and, specifically, to the compound-failure pattern surfaced by Trace 3 (a correctly repaired primary failure followed by a second, independent failure on relaunch); and (iv)~benchmarking against a blinded manual-expert repair baseline.
+
+% ===================== STATEMENTS AND DECLARATIONS =====================
+\section*{Statements and Declarations}
+
+\subsection*{Author contributions}
+\textbf{Manya~Udaya~Shetty:} Config Agent and pipeline orchestration, BIDS structure handling and system design, Docker command generation and workflow setup. \textbf{N.~Riddhi~Samitha:} Diagnostic Agent (LLM-based error analysis and heuristic/regex fallback), intelligent failure classification. \textbf{Mohammad~Moosa~Kalimulla:} Recovery Agent (rule-based correction engine, multi-rule priority system), retry logic and pipeline stabilization. \textbf{Rengashyam~Rajagopalan:} Execution engine and Vision/QA Agent, Docker execution and system-level integration, NIfTI-based quality metrics and threshold validation. \textbf{Chaitra~N:} Supervision, project guidance. \textbf{Gopikrishna~Deshpande:} Supervision, conceptual guidance on study design and evaluation, and critical review of the manuscript.
+% TODO(Dr. Deshpande): confirm or edit the wording of this contribution statement.
+
+\subsection*{Funding}
+No funding was received for conducting this study.
+
+\subsection*{Ethics approval}
+No additional institutional review board (IRB) approval was required for this study because it used publicly available, de-identified datasets from OpenNeuro.
+
+\subsection*{Consent to participate}
+Not applicable. This study used publicly available, de-identified datasets and did not involve direct recruitment or interaction with human participants.
+
+\subsection*{Data availability}
+The datasets used are publicly available on OpenNeuro 
+under accessions \texttt{ds000114} 
+(DOI: 10.18112/openneuro.ds000114.v1.0.1) 
+\citep{gorgolewski2013} and \texttt{ds000102} 
+\citep{kelly2008}. A lightweight reference BIDS dataset 
+(\nolinkurl{data/bids_input}) and automated defect-injection 
+utilities (\nolinkurl{scripts/inject_failures.py}) are 
+included directly in the accompanying code repository, 
+together with the batch runner (\nolinkurl{run_batch.py}) 
+and the per-run results of the evaluation batch. These 
+tools generate isolated, reproducible mutated BIDS trees 
+(e.g., removing \nolinkurl{RepetitionTime}, stripping 
+\nolinkurl{PhaseEncodingDirection}, or altering sidecar 
+metadata) on the fly, enabling local replication of the 
+failure diagnosis and recovery evaluation.
+
+% TODO(authors): replace [ds000102 OpenNeuro DOI] with the DOI shown on openneuro.org/datasets/ds000102 (version tag used).
+\subsection*{Code availability}
+The agent implementation is available at 
+\url{https://github.com/manyashetty20/fMRIPrep_Agentic} 
+and is archived on Zenodo as release v1.0.1 
+(\url{https://doi.org/10.5281/zenodo.25010527}). 
+The evaluation batch was run from git tag 
+\texttt{v2-freeze-batch}, which precedes this release. 
+Operating system: platform independent via Docker; 
+tested on macOS (Apple silicon laptop, Docker Desktop). 
+Programming language: Python 3.13. 
+License: MIT License; restrictions for non-academic 
+use: none under the MIT License. 
+fMRIPrep additionally requires a FreeSurfer license file.
+
+% TODO(authors): fill in the repository license (see LICENSE file) and any non-academic restrictions.
+\subsection*{Competing interests}
+The authors declare no competing financial interests or personal relationships that could have influenced the work reported in this paper.
+
+% TODO: Please confirm whether a Consent for publication statement is applicable.
+
+\subsection*{Acknowledgements}
+The authors gratefully acknowledge PES University for its support throughout this project.
+
+% ===================== REFERENCES =====================
+\begin{thebibliography}{99}
+
+\bibitem[Glover(2011)]{glover2011} G.~H.~Glover, Overview of functional magnetic resonance imaging, Neurosurgery Clinics of North America 22 (2) (2011) 133--139.
+
+\bibitem[Power et~al.(2012)]{power2012} J.~D.~Power, K.~Barnes, A.~Snyder, B.~Schlaggar, S.~Petersen, Spurious correlations in functional connectivity networks arise from subject motion, NeuroImage 59 (3) (2012) 2142--2154.
+
+\bibitem[Deckers et~al.(2006)]{deckers2006} R.~H.~R.~Deckers, P.~van~Gelderen, M.~Ries, O.~Barret, J.~H.~Duyn, V.~N.~Ikonomidou, M.~Fukunaga, G.~H.~Glover, J.~A.~de~Zwart, An adaptive filter for suppression of cardiac and respiratory noise in MRI time series data, NeuroImage 33 (4) (2006) 1136--1146.
+
+\bibitem[Esteban et~al.(2019)]{esteban2019} O.~Esteban, C.~J.~Markiewicz, R.~W.~Blair, C.~A.~Moodie, A.~I.~Isik, A.~Erramuzpe, J.~D.~Kent, M.~Gon\c{c}alves, E.~DuPre, M.~Snyder, H.~Oya, S.~S.~Ghosh, J.~Wright, J.~Durnez, R.~A.~Poldrack, K.~J.~Gorgolewski, fMRIPrep: a robust preprocessing pipeline for functional MRI, Nature Methods 16 (1) (2019) 111--116.
+
+\bibitem[Esteban et~al.(2020)]{esteban2020} O.~Esteban, R.~Ciric, K.~Finc, R.~W.~Blair, C.~J.~Markiewicz, C.~A.~Moodie, J.~D.~Kent, M.~Gon\c{c}alves, E.~DuPre, D.~E.~P.~Gomez, Z.~Ye, T.~Salo, R.~Valabregue, I.~K.~Amlien, F.~Liem, N.~Jacoby, H.~Stoji\'{c}, M.~Cieslak, S.~G.~W.~Urchs, Y.~O.~Halchenko, S.~S.~Ghosh, A.~De~La~Vega, T.~Yarkoni, J.~Wright, W.~H.~Thompson, R.~A.~Poldrack, K.~J.~Gorgolewski, Analysis of task-based functional MRI data preprocessed with fMRIPrep, Nature Protocols 15 (7) (2020) 2186--2202.
+
+\bibitem[Van Essen et~al.(2013)]{vanessen2013} D.~Van~Essen, S.~M.~Smith, et~al., The WU-Minn Human Connectome Project: an overview, NeuroImage 80 (2013) 62--79.
+
+\bibitem[Miller et~al.(2016)]{miller2016} J.~Miller, et~al., Multimodal population imaging in the UK Biobank, Nature Neuroscience 19 (11) (2016) 1523--1536.
+
+\bibitem[Carp(2012)]{carp2012} J.~Carp, The secret lives of experiments: methods reporting in the fMRI literature, NeuroImage 63 (1) (2012) 289--300.
+
+\bibitem[Poldrack et~al.(2017)]{poldrack2017} R.~A.~Poldrack, et~al., Scanning the horizon: towards transparent and reproducible neuroimaging research, Nature Reviews Neuroscience 18 (2) (2017) 115--126.
+
+\bibitem[Ren et~al.(2025)]{ren2025} J.~Ren, A.~N., C.~Lin, Y.~Zhang, Z.~Sun, W.~Zhang, S.~Li, N.~Guo, et~al., DeepPrep: an accelerated, scalable and robust pipeline for neuroimaging preprocessing empowered by deep learning, Nature Methods (2025).
+
+\bibitem[Botvinik-Nezer et~al.(2020)]{botvinik2020} R.~Botvinik-Nezer, F.~Holzmeister, C.~F.~Camerer, L.~Dreber, J.~Huber, M.~Johannesson, et~al., Variability in the analysis of a single neuroimaging dataset by many teams, Nature 582 (2020) 84--88.
+
+\bibitem[Gorgolewski et~al.(2011)]{gorgolewski2011} K.~M.~Gorgolewski, et~al., Nipype: a flexible, lightweight and extensible framework for neuroimaging pipelines, Frontiers in Neuroinformatics 5 (2011) 13.
+
+\bibitem[Luppi et~al.(2024)]{luppi2024} A.~I.~Luppi, M.~J.~Albers, et~al., Systematic evaluation of fMRI data-processing pipelines for consistent functional connectomics, Nature Communications 15 (2024).
+
+\bibitem[Wang et~al.(2024)]{wang2024} H.-T.~Wang, S.~L.~Meisler, H.~Sharmarke, N.~Clarke, N.~Gensollen, C.~J.~Markiewicz, F.~Paugam, B.~Thirion, P.~Bellec, Continuous evaluation of denoising strategies in resting-state fMRI connectivity using fMRIPrep and Nilearn, PLOS Computational Biology 20 (3) (2024) e1011942.
+
+\bibitem[Churchill et~al.(2015)]{churchill2015} N.~W.~Churchill, D.~Spring, A.~Grady, et~al., An automated, adaptive framework for optimizing preprocessing pipelines in task-based functional MRI, PLOS ONE 10 (7) (2015) e0131520.
+
+\bibitem[Pineda et~al.(2020)]{pineda2020} L.~Pineda, S.~Basu, A.~Romero, R.~Calandra, M.~Drozdzal, Active MR k-space sampling with reinforcement learning, in: Proc. Medical Image Computing and Computer Assisted Intervention (MICCAI), 2020, pp. 23--33.
+
+\bibitem[Zhong et~al.(2026)]{zhong2026} L.~Zhong, Y.~Xia, J.~Zhang, S.~Huang, J.~Yue, M.~Xia, Y.~Shi, NeuroAgent: LLM Agents for Multimodal Neuroimaging Analysis and Research, arXiv:2605.06584 (2026).
+
+\bibitem[Chen et~al.(2026)]{chen2026} Y.~Chen, Y.~Li, J.~Tong, S.~Wang, K.~Zhou, Z.~Wei, M.~Murea, M.~DiPiero, T.~Dan, G.~Wu, NeuroPilot: An Agent-Driven Smart Pipeline for Processing, Quality Control, and Managing Neuroimages, arXiv:2608.07541 (2026), NeurIPS 2026 workshop.
+
+\bibitem[Han et~al.(2026)]{han2026} K.~Han, S.~Zhao, Y.~Su, X.~Li, Y.~Yuan, L.~He, C.~Yang, Towards a Virtual Neuroscientist: Autonomous Neuroimaging Analysis via Multi-Agent Collaboration, arXiv:2605.09366 (2026).
+
+\bibitem[Shetty et~al.(2026)]{shetty2026review} M.~U.~Shetty, N.~R.~Samitha, M.~M.~Kalimulla, R.~Rajagopalan, C.~N., Automated to Autonomous: A Review of Application of Agentic AI for Dynamic Preprocessing in fMRIPrep Pipelines, in: Proc. 12th World Congress on Electrical Engineering and Computer Systems and Sciences (EECSS 2026), London, 2026, Paper No. 119, DOI: 10.11159/mvml26.119.
+
+\bibitem[Gorgolewski et~al.(2013)]{gorgolewski2013} K.~J.~Gorgolewski, A.~Storkey, M.~E.~Bastin, I.~R.~Whittle, J.~M.~Wardlaw, C.~R.~Pernet, A test-retest fMRI dataset for motor, language and spatial attention functions, GigaScience 2 (1) (2013) 6. OpenNeuro accession ds000114, DOI: 10.18112/openneuro.ds000114.v1.0.1.
+
+\bibitem[Kelly et~al.(2008)]{kelly2008} A.~M.~C.~Kelly, L.~Q.~Uddin, B.~B.~Biswal, F.~X.~Castellanos, M.~P.~Milham, Competition between functional brain networks mediates behavioral variability, NeuroImage 39 (1) (2008) 527--537, DOI: 10.1016/j.neuroimage.2007.08.008. OpenNeuro accession ds000102.
+
+\bibitem[Strubell et~al.(2019)]{strubell2019} E.~Strubell, A.~Ganesh, A.~McCallum, Energy and policy considerations for deep learning in NLP, in: Proc. 57th Annual Meeting of the Association for Computational Linguistics (ACL), 2019.
+
+\end{thebibliography}
+
+% ===================== SUPPLEMENTARY MATERIAL =====================
+\onecolumn
+\section*{Supplementary Materials: Individual Run-Level Telemetry}
+\phantomsection
+\label{sec:appendix}
+\begingroup
+\setcounter{table}{0}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\theHtable}{supplement.\arabic{table}}
+\renewcommand{\tablename}{Supplementary Table}
+\fontsize{8}{9.5}\selectfont
+\let\texttt\runtext
+\setlength{\LTcapwidth}{\textwidth}
+\begin{longtable}{@{}P{0.8cm}P{3.0cm}P{6.0cm}P{3.8cm}@{}}
+\caption{\raggedright Complete run-level metrics across all 27 logged runs in \texttt{run\_evaluation.csv}. Rows are the first 27 rows of the file, in file order. Run 1 is a mock-Docker smoke test and not a real fMRIPrep run. Runs 4, 9, and 12 are real runs of \texttt{sub-02}, and Runs 5 and 10 of \texttt{sub-03}, with both sessions processed. QA labels and retention use the recomputed brain-mask ratio of the current evaluation file. This table was regenerated from that file after an audit: an earlier draft had relabeled runs of \texttt{sub-02} and \texttt{sub-03} as \texttt{sub-01}, and had taken Runs 4--6 retention values (24.31, 18.99, 17.41\%) from a legacy ratio column and QA labels from an earlier aggregation, so Runs 4--7 changed from WARN to PASS. Nine rows end in SKIP: Runs 2, 15--20, 25, and 26 (see Section~\ref{sec:llm_case_studies} for what each run was); Trace 3 is a further logged trial that is not tabulated here.}
+\label{tab:supp_runs}\label{tab:supp_runs_2}\label{tab:supp_runs_3}\\
+\toprule
+\textbf{Run} & \textbf{Dataset / subject / session} & \textbf{Configuration, failure, and recovery} & \textbf{Outcome and metrics} \\
+\midrule
+\endfirsthead
+\caption[]{\raggedright Complete run-level metrics across the remaining logged runs (continued).}\\
+\toprule
+\textbf{Run} & \textbf{Dataset / subject / session} & \textbf{Configuration, failure, and recovery} & \textbf{Outcome and metrics} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\supplementrow
+1 & \texttt{bids} & \texttt{sub-01} & flat & Smoke / Anat-Only (OOM; mock Docker run) & FAIL & 2 & OUT-OF-MEMORY (Exit 137) & \texttt{oom\_low\_mem} & 100.0\% & 0.0\% & 1.6 & WARN \\
+\supplementrow
+2 & \texttt{ds000114} & \texttt{sub-01} & \texttt{ses-test}, \texttt{ses-retest} & Bad Readout Injection & FAIL & 3 & Missing Readout Timing & \texttt{fallback\_readout\_time} & — & — & 40.1 & SKIP \\
+\supplementrow
+3 & \texttt{ds000114} & \texttt{sub-01} & \texttt{ses-test}, \texttt{ses-retest} & Standard Full BOLD & SUCC & 1 & None (Clean Run) & None & — & — & 1696.5 & WARN \\
+\supplementrow
+4 & \texttt{ds000114} & \texttt{sub-02} & \texttt{ses-test}, \texttt{ses-retest} & Standard Full BOLD & SUCC & 1 & None (Clean Run) & None & 8.23\% & 91.77\% & 3131.3 & PASS \\
+\supplementrow
+5 & \texttt{ds000114} & \texttt{sub-03} & \texttt{ses-test}, \texttt{ses-retest} & Standard Full BOLD & SUCC & 1 & None (Clean Run) & None & 9.58\% & 90.42\% & 2079.8 & PASS \\
+\supplementrow
+6 & \texttt{ds000114} & \texttt{sub-01} & \texttt{ses-test}, \texttt{ses-retest} & Standard Full BOLD & SUCC & 1 & None (Clean Run) & None & 9.06\% & 90.94\% & 796.8 & PASS \\
+\supplementrow
+7 & \texttt{ds000114} & \texttt{sub-01} & \texttt{ses-test}, \texttt{ses-retest} & Standard Full BOLD & SUCC & 1 & None (Clean Run) & None & 9.06\% & 90.94\% & 919.1 & PASS \\
+\supplementrow
+8 & \texttt{ds000114} & \texttt{sub-01} & \texttt{ses-test}, \texttt{ses-retest} & Standard Full BOLD & SUCC & 1 & None (Clean Run) & None & 9.06\% & 90.94\% & 835.7 & PASS \\
+\supplementrow
+9 & \texttt{ds000114} & \texttt{sub-02} & \texttt{ses-test}, \texttt{ses-retest} & Standard Full BOLD & SUCC & 1 & None (Clean Run) & None & 8.23\% & 91.77\% & 977.2 & PASS \\
+\supplementrow
+10 & \texttt{ds000114} & \texttt{sub-03} & \texttt{ses-test}, \texttt{ses-retest} & Standard Full BOLD & SUCC & 1 & None (Clean Run) & None & 9.58\% & 90.42\% & 855.5 & PASS \\
+\supplementrow
+11 & \texttt{ds000114\_missing\_tr\_01} & \texttt{sub-01} & \texttt{ses-test}, \texttt{ses-retest} & Missing TR Injection & SUCC & 1 & None (Pre-repaired) & None & 9.05\% & 90.95\% & 2395.2 & PASS \\
+\supplementrow
+12 & \texttt{ds000114\_missing\_tr\_02} & \texttt{sub-02} & \texttt{ses-test}, \texttt{ses-retest} & Missing TR Injection & SUCC & 1 & None (Pre-repaired) & None & 8.23\% & 91.77\% & 2562.5 & PASS \\
+\supplementrow
+13 & \texttt{ds000114\_bad\_readout\_01} & \texttt{sub-01} & \texttt{ses-test}, \texttt{ses-retest} & Bad Readout Injection (pre-configured baseline, no in-loop recovery) & SUCC & 1 & None (Fallback Applied) & None & 9.08\% & 90.92\% & 1864.6 & PASS \\
+\supplementrow
+14 & \texttt{ds000114\_missing\_tr\_01} & \texttt{sub-01} & \texttt{ses-test}, \texttt{ses-retest} & Missing TR Injection & SUCC & 1 & None (Pre-repaired) & None & 9.05\% & 90.95\% & 2114.7 & PASS \\
+\supplementrow
+15 & \texttt{ds000114\_missing\_tr\_01} & \texttt{sub-01} & \texttt{ses-test}, \texttt{ses-retest} & Missing TR Injection & FAIL & 2 & SyN SDC requires PhaseEncoding & \texttt{drop\_syn\_ignore\_fieldmaps} & — & — & 185.5 & SKIP \\
+\supplementrow
+16 & \texttt{ds000114\_missing\_tr\_01} & \texttt{sub-01} & \texttt{ses-test}, \texttt{ses-retest} & Missing TR Injection & FAIL & 2 & SyN SDC requires PhaseEncoding & \texttt{drop\_syn\_ignore\_fieldmaps} & — & — & 153.9 & SKIP \\
+\supplementrow
+17 & \texttt{ds000114\_missing\_tr\_01} & \texttt{sub-01} & \texttt{ses-test}, \texttt{ses-retest} & Missing TR Injection & FAIL & 2 & SyN SDC requires PhaseEncoding & \texttt{drop\_syn\_ignore\_fieldmaps} & — & — & 138.8 & SKIP \\
+\supplementrow
+18 & \texttt{ds000114\_missing\_tr\_01} & \texttt{sub-01} & \texttt{ses-test}, \texttt{ses-retest} & Missing TR Injection & FAIL & 2 & SyN SDC requires PhaseEncoding & \texttt{drop\_syn\_ignore\_fieldmaps} & — & — & 143.6 & SKIP \\
+\supplementrow
+19 & \texttt{ds000114\_missing\_tr\_01} & \texttt{sub-01} & \texttt{ses-test}, \texttt{ses-retest} & Missing TR Injection & FAIL & 3 & SyN SDC requires PhaseEncoding & \texttt{drop\_syn\_ignore\_fieldmaps} & — & — & 346.3 & SKIP \\
+\supplementrow
+20 & \texttt{ds000114\_missing\_tr\_01} & \texttt{sub-01} & \texttt{ses-test}, \texttt{ses-retest} & Missing TR Injection & FAIL & 2 & SyN SDC requires PhaseEncoding & \texttt{drop\_syn\_ignore\_fieldmaps} & — & — & 176.8 & SKIP \\
+\supplementrow
+21 & \texttt{ds000114\_missing\_tr\_01} & \texttt{sub-01} & \texttt{ses-test}, \texttt{ses-retest} & Missing TR Injection configuration (first attempt failed on SyN; not Trace 1) & FAIL & 2 & SyN SDC requires PhaseEncoding & \texttt{drop\_syn\_ignore\_fieldmaps} & 9.07\% & 90.93\% & 7974.6 & PASS \\
+\supplementrow
+22 & \texttt{ds000114} & \texttt{sub-01} & \texttt{ses-test}, \texttt{ses-retest} & Standard Full BOLD & SUCC & 1 & None (Clean Run) & None & 9.07\% & 90.93\% & 1050.8 & PASS \\
+\supplementrow
+23 & \texttt{ds000114} & \texttt{sub-01} & \texttt{ses-test}, \texttt{ses-retest} & SyN Conflict Recovery (Config-Agent-induced Failure 1, Trace 2) & FAIL & 2 & SyN SDC requires PhaseEncoding & \texttt{drop\_syn}, \texttt{generic\_fmap} & 8.44\% & 91.56\% & 7134.6 & PASS \\
+\supplementrow
+24 & \texttt{ds000114} & \texttt{sub-01} & \texttt{ses-test}, \texttt{ses-retest} & Standard Full BOLD & SUCC & 1 & None (Clean Run) & None & 9.05\% & 90.95\% & 1014.4 & PASS \\
+\supplementrow
+25 & \texttt{ds000114} & \texttt{sub-01} & none & Anat-only validation (LLM-generated command) & FAIL & 1 & Invalid CLI argument (\texttt{-{}-session-id}; Case A) & \texttt{attempted\_llm\_recovery} (no rule matched, command unchanged) & — & — & 13.8 & SKIP \\
+\supplementrow
+26 & \texttt{ds000114} & \texttt{sub-01} & \texttt{ses-test}, \texttt{ses-retest} & Standard Full BOLD (Trace 5 / Case B: OOM misdiagnosed as platform warning) & FAIL & 1 & Architecture Segfault (misdiagnosed; true cause OOM) & \texttt{attempted\_llm\_recovery} (no rule matched, command unchanged) & — & — & 14619.3 & SKIP \\
+\supplementrow
+27 & \texttt{ds000114} & \texttt{sub-01} & \texttt{ses-test}, \texttt{ses-retest} & Standard Full BOLD & SUCC & 1 & None (Clean Run) & None & 9.06\% & 90.94\% & 1058.8 & PASS \\
+\end{longtable}
+
+\begin{longtable}{@{}c|cccc|cccc@{}}
+\caption{\raggedright Per-subject results of the evaluation batch on \texttt{ds000102} (run-1 only; fMRIPrep 25.2.3). ``Att.'' is the number of execution attempts; retention and reduction are brain-mask retention and skull-strip reduction (\%). All 52 runs failed on attempt 1 and recovered on attempt 2.}
+\label{tab:supp_batch}\\
+\toprule
+ & \multicolumn{4}{c|}{\textbf{PE arm}} & \multicolumn{4}{c}{\textbf{JSON arm}} \\
+\textbf{Subject} & Att. & QA & Retention & Reduction & Att. & QA & Retention & Reduction \\
+\midrule
+\endfirsthead
+\toprule
+ & \multicolumn{4}{c|}{\textbf{PE arm}} & \multicolumn{4}{c}{\textbf{JSON arm}} \\
+\textbf{Subject} & Att. & QA & Retention & Reduction & Att. & QA & Retention & Reduction \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+01 & 2 & PASS & 14.48 & 85.52 & 2 & PASS & 14.48 & 85.52 \\
+02 & 2 & PASS & 14.03 & 85.97 & 2 & PASS & 14.03 & 85.97 \\
+03 & 2 & PASS & 13.91 & 86.09 & 2 & PASS & 13.91 & 86.09 \\
+04 & 2 & PASS & 13.09 & 86.91 & 2 & PASS & 13.09 & 86.91 \\
+05 & 2 & PASS & 14.42 & 85.58 & 2 & PASS & 14.42 & 85.58 \\
+06 & 2 & PASS & 14.45 & 85.55 & 2 & PASS & 14.46 & 85.54 \\
+07 & 2 & PASS & 15.15 & 84.85 & 2 & PASS & 15.15 & 84.85 \\
+08 & 2 & PASS & 14.98 & 85.02 & 2 & PASS & 14.98 & 85.02 \\
+09 & 2 & PASS & 14.28 & 85.72 & 2 & PASS & 14.28 & 85.72 \\
+10 & 2 & PASS & 15.38 & 84.62 & 2 & PASS & 15.38 & 84.62 \\
+11 & 2 & PASS & 12.95 & 87.05 & 2 & PASS & 12.96 & 87.04 \\
+12 & 2 & PASS & 13.87 & 86.13 & 2 & PASS & 13.87 & 86.13 \\
+13 & 2 & PASS & 12.54 & 87.46 & 2 & PASS & 12.54 & 87.46 \\
+14 & 2 & PASS & 15.38 & 84.62 & 2 & PASS & 15.38 & 84.62 \\
+15 & 2 & PASS & 12.84 & 87.16 & 2 & PASS & 12.84 & 87.16 \\
+16 & 2 & PASS & 18.02 & 81.98 & 2 & PASS & 18.02 & 81.98 \\
+17 & 2 & PASS & 14.09 & 85.91 & 2 & PASS & 14.09 & 85.91 \\
+18 & 2 & PASS & 14.03 & 85.97 & 2 & PASS & 14.04 & 85.96 \\
+19 & 2 & PASS & 14.97 & 85.03 & 2 & PASS & 14.97 & 85.03 \\
+20 & 2 & PASS & 16.07 & 83.93 & 2 & PASS & 16.07 & 83.93 \\
+21 & 2 & PASS & 17.38 & 82.62 & 2 & PASS & 17.38 & 82.62 \\
+22 & 2 & PASS & 14.43 & 85.57 & 2 & PASS & 14.43 & 85.57 \\
+23 & 2 & PASS & 14.51 & 85.49 & 2 & PASS & 14.51 & 85.49 \\
+24 & 2 & PASS & 14.84 & 85.16 & 2 & PASS & 14.84 & 85.16 \\
+25 & 2 & PASS & 17.05 & 82.95 & 2 & PASS & 17.05 & 82.95 \\
+26 & 2 & PASS & 14.90 & 85.10 & 2 & PASS & 14.90 & 85.10 \\
+\end{longtable}
+
+\endgroup
+
+\end{document}

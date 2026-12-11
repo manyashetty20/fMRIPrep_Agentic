@@ -1,0 +1,29 @@
+{
+  "own_seen": {
+    "n": 22,
+    "rules_fired": 19,
+    "rules_correct_when_fired": 15,
+    "rules_overall_correct": 15,
+    "abstained": 3,
+    "fallback_overall_correct": 16,
+    "fallback_correct_on_abstained": 1
+  },
+  "neurostars_heldout": {
+    "n": 30,
+    "rules_fired": 15,
+    "rules_correct_when_fired": 3,
+    "rules_overall_correct": 3,
+    "abstained": 15,
+    "fallback_overall_correct": 7,
+    "fallback_correct_on_abstained": 4
+  },
+  "all": {
+    "n": 52,
+    "rules_fired": 34,
+    "rules_correct_when_fired": 18,
+    "rules_overall_correct": 18,
+    "abstained": 18,
+    "fallback_overall_correct": 23,
+    "fallback_correct_on_abstained": 5
+  }
+}

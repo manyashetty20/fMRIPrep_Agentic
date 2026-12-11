@@ -1,0 +1,436 @@
+id,url,accepted_answer,true_label,verification_status,verification_notes
+ns_001,https://neurostars.org/t/34862,"Hi  @Tamer_Gezici ,
+ Additionally, please update to the most recent version and rerun (using a fresh working directory). Also please confirm whether the artifact is present in the raw image, and whether susceptibility distortion correction is part of your pipeline.
+ I believe just updating will do the trick:  EPI stretching outside of FoV
+ Best,
+Steven",other,,
+ns_002,https://neurostars.org/t/29250,"Also, you might want to upgrade to 23.2.1 to take advantage of the resampling fix.",freesurfer_license,,
+ns_003,https://neurostars.org/t/34056,"Hi  @FreyaWen ,
+ I think you’re good to go then! Although I’d recommend updating fmriprep to a newer version.
+ Best,
+Steven",skip,,
+ns_004,https://neurostars.org/t/34185,I ran fmriprep sucessfully on all my subjects with  fs-no-reconall . I also checked all the brain masks and they look much better than the ones created by  recon-all  (i.e. even for the subjects for which I didn’t obtain any errors the brain masks from recon-all sometimes missed out smaller parts of the occipital lobe).,other,,
+ns_005,https://neurostars.org/t/34221,This is probably  Interpolation effect when the brain signal goes right up to the edge of the image · Issue #3475 · nipreps/fmriprep · GitHub  and will be fixed in the pending release. You can test with  nipreps/fmriprep:unstable .,other,,
+ns_006,https://neurostars.org/t/34773,"Hi  @Ibai_Azpeitia_Loiti ,
+ Following advice in another thread ( ASLprep error freesurfer subjects directory in NeurodeskApp - #11 by stebo85 ), please  unset SUBJECTS_DIR  first.
+ Best,
+Steven",docker_env,,
+ns_007,https://neurostars.org/t/34882,"Hi  @m.ferres , and welcome to neurostars!
+ I would guess that this is not an XCP bug, but something wrong with the files that fMRIPrep is producing. Can you load one of these erroring files in an image viewer? And can you tell us more about these fMRIPrep errors you got?
+ Best,
+Steven",skip,,
+ns_008,https://neurostars.org/t/31542,"Hi  @iamakp7  and welcome to neurostars!
+ Likely an out of memory issue. How many resources are you devoting to the job?
+ Best,
+Steven",oom,,
+ns_009,https://neurostars.org/t/35509,"Hi  @tbn ,
+ In the future please use the software support post template.
+  tbn:
+  Killed
+Traceback:
+RuntimeError: subprocess exited with code 137
+ You ran out of memory.
+ Best,
+Steven",oom,,
+ns_010,https://neurostars.org/t/32681,"If you’re using  --derivatives , please retry with 25.0.0. This should be fixed.",other,,
+ns_011,https://neurostars.org/t/36194,"Dictionaries must have unique keys, so you can’t have multiple “bold” entries. My guess is that only the last “bold” entry is being kept when the JSON file is loaded into memory. You  can  use lists for individual subfields in the different fields, like the following:
+  {
+  ""bold"": {
+    ""task"": [""present"", ""absent"", ""rest""],
+    ""run"": [null, ""02""]
+  },
+  ""t1w"": {
+    ""acquisition"": null
+  }
+}
+ The drawback is that the query will find anything that matches any of the elements of the lists- you can’t specify particular combinations (e.g., run-02 of task-present, but run-01 of task-absent). What I put above might work for you (task may be “present”, “absent”, or “rest”; run may be missing or “02”) since it should skip task-present run-01 runs.
+ Also, you don’t need to include all of the fields that already exist in fMRIPrep’s filter. fMRIPrep will automatically combine your filter with its own.",invalid_json,,
+ns_012,https://neurostars.org/t/31362,"Hi  @wwgraves ,
+ Perhaps something like this is what you were going for? You can see I removed the  SeriesNumber  as criteria so you can add something that is more stable as criteria.
+  {
+    ""descriptions"": [
+        {
+            ""datatype"": ""anat"",
+            ""suffix"": ""T1w"",
+            ""criteria"": {
+                ""SeriesDescription"": ""MPRage""
+            }
+        },
+        {
+            ""datatype"": ""anat"",
+            ""suffix"": ""FLAIR"",
+            ""criteria"": {
+                ""SeriesDescription"": ""Sagittal 3D FLAIR"",
+                ""EchoTime"": 0.393
+            }
+        },
+        {
+            ""datatype"": ""anat"",
+            ""suffix"": ""T2w"",
+            ""criteria"": {
+                ""SeriesDescription"": ""Sag_T2w_SPC"",
+                ""EchoTime"": 0.564
+            }
+        },
+        {
+            ""id"": ""bold_rest"",
+            ""datatype"": ""func"",
+            ""suffix"": ""bold"",
+            ""custom_entities"": ""task-rest"",
+            ""criteria"": {
+                ""SeriesDescription"": ""MB_fMRI_resting_state""
+            },
+            ""sidecar_changes"": {
+                ""TaskName"": ""rest"",
+                ""B0FieldSource"": ""bold_fmap""
+            }
+        },
+        {
+            ""datatype"": ""fmap"",
+            ""suffix"": ""magnitude1"",
+            ""criteria"": {
+                ""EchoNumber"": ""1""
+            },
+            ""sidecar_changes"": {
+                ""B0FieldIdentifier"": ""bold_fmap"",
+                ""IntendedFor"": ""bold_rest""
+            }
+        },
+      ",other,,
+ns_013,https://neurostars.org/t/31510,"Hi  @ClaireZ ,
+  ClaireZ:
+  export TAG=""24.1.0rc2""
+ I’d recommend using 24.1.1 since it is a stable release.
+  ClaireZ:
+  export BIDS_DIR=$LABROOT/BIDS/sub-1
+ The BIDS dir argument should contain the root of the BIDS dir. It should not point to the specific subject folder.
+  ClaireZ:
+  export WORK_DIR=$BIDS_DIR/fmriprep_work_dir
+ Please remove the work dir from the BIDS dir.
+  ClaireZ:
+  export TEMPLATEFLOW_HOST_HOME=$SCRATCH/fMRIPrep-example/apptainer/templateflow
+....
+-B ${TEMPLATEFLOW_HOST_HOME}:/templateflow
+ You will still need to  export APPTAINERENV_TEMPLATEFLOW_HOME=/templateflow  if you want the  TEMPLATEFLOW_HOME  argument to be set inside the container.the way you want it.
+  ClaireZ:
+  export BIDS_FILTER_FILE=./bids_filter_file.json
+ Perhaps define the full path, just to be safe.
+  ClaireZ:
+  --mem_mb 256000
+ That seems like overkill for memory allocation.
+  ClaireZ:
+ Data formatted according to a validatable standard? Please provide the output of the validator:
+  PASTE VALIDATOR OUTPUT HERE
+ …
+ --skip_bids_validation
+ May you please return the BIDS validation report?
+  ClaireZ:
+  OSError: [Errno 30] Read-only file system: '/root_of_lab_scratch'
+ I don’t see any  root_of_lab_scratch  argument defined in your script. In either case, can you confirm that you have read/write permissions to all relevant drives?
+ Best,
+Steven",docker_env,,
+ns_014,https://neurostars.org/t/34232,"fMRIPrep Preprocessing issues
+  fMRIPrep MNI space- partial FOV data
+  fMRIPrep functional slab
+ This will be fixed in the pending 25.2.0 release. You can test with  nipreps/fmriprep:unstable .",other,,
+ns_015,https://neurostars.org/t/34237,"Hi  @sameera2004 ,
+ If it doesn’t work after trying with a fresh working directory and you are unable to update software, I don’t know what I could suggest besides dropping the subject from downstream analyses.
+ Best,
+Steven",skip,,
+ns_016,https://neurostars.org/t/31599,"Hi  @syoun ,
+  syoun:
+  sbatch run_fmriprep.sh PILOT-P10
+ Please provide the full fmriprep command.
+  syoun:
+ PILOT-P10_t1
+ Also subject IDs should not have dashes (besides the  sub- ) or underscores in them. Sessions (e.g.  t1 ) should be indicated in session folders, not in subject IDs.
+ The BIDS validation report should be among the first thing returned in the log. As long as you are not skipping bids validation.
+ Best,
+Steven",skip,,
+ns_017,https://neurostars.org/t/31410,"Hi  @John_Grover  and welcome to neurostars!
+  John_Grover:
+  	Killed
+ This indicates you are out of memory. Given you’ve already allowed the most memory possible, you can try running single-threaded (i.e., specifying 1 core in fmriprep command), and only running one run with a BIDS filter file.
+ Also,  --fs-no-reconall  is not recommended.
+ Best,
+Steven",oom,,
+ns_018,https://neurostars.org/t/34790,"Hi  @kylieisenburg ,
+ A picture might help us understand your problem better. You can try SynBOLD-DisCo if you don’t have fieldmaps, and try re-enabling FreeSurfer / surface based registration workflows.
+ Best,
+Steven",skip,,
+ns_019,https://neurostars.org/t/33448,"Hi  @pfotiad ,
+ In the future please use the Software Support post category and template. You can see I edited in for you this time.
+ A few things:
+ Perhaps in your  singularity  command, specify the  TEMPLATEFLOW_HOME  environment variable with the  --env  flag. Otherwise it might be pulling from some other one you are unaware of.
+ Please return the  tree  structure of your templateflow folder.
+ Perhaps it would work better if you make these files under the regular  tpl-MNI152NLin2009cAsym  with a different  res-<>  modifier.
+ Always worth trying up-to-date software (25.1.1 at this time).
+ Best,
+Steven",docker_env,,
+ns_020,https://neurostars.org/t/33587,"Hi  @tbrandman ,
+ Yes. Please change the  DatasetType  in the  dataset_description  from  derivative  to  raw .
+ Best,
+Steven",fieldmap_other,,
+ns_021,https://neurostars.org/t/33475,"Hi  @Dustin  and welcome to neurostars!
+ Usually those errors are related to lower quality T1ws. Is it possible you’re using a different FS version compared to what is in the fmriprep container? In either case you can do all your FS processing separately and then import them to fmriprep with the  —fs-subjects-dir   argument.
+ Best,
+Steven",other,,
+ns_022,https://neurostars.org/t/16471,"Injecting a brainmask is not yet supported (I think…). The  --skull-strip-template  is a means for specifying a template image that includes both a registration target and a brainmask, and will generally be a  template  you can find in TemplateFlow.
+ It may be possible to hack this to provide your original image as the registration target by creating a fake template with your subject data, but I’ve never tried it. It seems likely to be a bit fraught, but interesting to try. Out of curiosity, does the ANTs brain extraction not work for your data, or is the idea to save time because you’ve precomputed?
+ In the future, we’re going to be making an effort to permit precomputed derivatives to be provided as alternative inputs. If you’re interested in helping get this feature in, we’re always glad to help contributors get going.",cli_invalid_flag,,
+ns_023,https://neurostars.org/t/34260,"Hi  @kylieisenburg ,
+ It appears both images have the same phase encoding direction metadata. You need a reverse phase encoded pair. I also recommend updating fMRIPrep.
+ Best,
+Steven",syn_pe_absent,,
+ns_024,https://neurostars.org/t/31225,"Hi  @swatirane ,
+ In the future please use the software support post category, which adds a post template to your post, and use the “fmriprep” tag. You can see I made the edits to your post for you this time. There is some additional information that is usually helpful in debugging that you can provide.
+  swatirane:
+  Stderr:
+	Killed
+ This means you are out of memory (RAM).
+ Best,
+Steven",oom,,
+ns_025,https://neurostars.org/t/29823,"Hi  @Jinyu_WANG , and welcome to neurostars!
+ Looks like a freesurfer command  minc_modify_header  was excluded from the fmriprep container. However,  mri_total  should only be running on images that were poor quality and thus had to go through some extra recon-all steps. You could run freesurfer externally and then pass that into fmriprep with the  —fs-subjects-dir   argument, but I would see first if that subject’s data is even usable.
+ Best,
+Steven",other,,
+ns_026,https://neurostars.org/t/33975,This is fixed in 25.1.4.,other,,
+ns_027,https://neurostars.org/t/31444,"Hi  @swwalsh1 ,
+ Thanks for the extra info. I would start by correcting the BIDS validation errors, at the very least errors 2, 4 and 5 are relevant for fmriprep.
+ It looks like you have two BOLD-correcting fieldmap pairs per session for this subject. Each BOLD image should only have one AP/PA pair associated with it. If you are putting all BOLDs into each  IntendedFor  that could explain the error. Additionally, the  IntendedFor  only needs to link to the BOLD, not sbref as well.
+ Best,
+Steven",fieldmap_other,,
+ns_028,https://neurostars.org/t/33192,I think as long as the final bold looks fine you have nothing to worry about. But also I recommend updating versions.,skip,,
+ns_029,https://neurostars.org/t/36436,"Hi  @jdickson14 ,
+ While the best path forward might be to get an estimated readout time from your institutional MRI physicist, I think the “set the TRT to 1” approach will be fine for your AP/PA pair. But you should also judge based on the quality of the SDC itself.
+ Best,
+Steven",fieldmap_other,,
+ns_030,https://neurostars.org/t/31720,"Hi  @smburns47
+ You can try renaming the drives when you bind them (and updating the command accordingly), explicitly setting the  —fs-subjects-dir   (mounting the drive as necessary), using  —containall  instead of  -e  in the singularity preamble, and/or setting the  -H  to change the home directory in the container.
+ Best,
+Steven",docker_env,,
+ns_031,https://neurostars.org/t/35691,"Hi  @ejdavid ,
+ Yes, if the files names are not BIDS valid (e.g the anatomical file you put in your post that had extra entities after  _T1w ), then fMRIPrep will not locate them. At the very least, the file organization, subject/session name, and file suffix (e.g.  _bold.nii.gz/json ,  _T1w.nii.gz ) needs to be right. And obvious rules cannot be broken (e.g. extra hyphens or underscores in invalid places).
+ You are welcome to symlink the data under different names in a new BIDS-valid directory. Symlinks will not take up additional storage.
+ Best,
+Steven",other,,
+ns_032,https://neurostars.org/t/32254,"Hi  @wade ,
+ You can run the validator in terminal without submitting to job scheduler.  GitHub - bids-standard/bids-validator: Validator for the Brain Imaging Data Structure · GitHub  for most recent version. Or  singularity exec -e -B $PWD /path/to/image.sif bids-validator $PWD  (run in the BIDS root) to use that bundled with fmriprep version.
+  wade:
+ For instance, subject b199. I took the old “sub-b199” folder in the BIDS area and renamed it “sub-b199-rerunning.” Was this just a completely dumb idea and creating the issue?
+ You should keep your BIDS rootdir as valid as possible. If you need to add folders/files to  .bidsignore  you can but that should not be considered a sustainable solution. Also I am not sure I understand why you would be renaming the original data folder for rerunning purposes.
+ Best,
+Steven",other,,
+ns_033,https://neurostars.org/t/31706,"Hi  @Julie_Schneider
+  Julie_Schneider:
+ KILL(9)
+ This means you’re out of memory. I also recommend updating fmriprep versions.
+ Best,
+Steven",oom,,
+ns_034,https://neurostars.org/t/27837,"Is this 512x512x512? If so, that’s likely the problem. The SyN-SDC process used to downsample anatomicals to BOLD resolution, but it now uses original resolutions. High-res T1w images will cause it to use a lot of memory and take excessive time. There’s an open issue ( Excessive SyN runtime · Issue #422 · nipreps/sdcflows · GitHub ) to reduce this.",oom,,
+ns_035,https://neurostars.org/t/33130,"mris_fix_topolo is the freesurfer process that corrects the WM defects. Sometimes this process might take a really long time to complete because there are too many WM defects—possibly be due to a bad skullstrip. If this is the case, I would suggest to skullstrip your t1w images using freesurfer’s synthstrip tool before running fMRIprep",other,,
+ns_036,https://neurostars.org/t/35893,"I was able to reproduce the datatype issue with nilearn 0.13.1. When I used 0.12.1 I didn’t have the same issue.
+ EDIT: I’ve opened  [BUG] unmask uses header from mask image · Issue #6150 · nilearn/nilearn · GitHub  about the problem.",other,,
+ns_037,https://neurostars.org/t/31503,"Hi  @khwood  and welcome to neurostars!
+ In the future please use the Software Support post template. You can see I edited it back in for you this time, and that there is still information missing. Importantly, this includes the BIDS validator output, and computational environment. If not using a container, I recommend using a container, and updating to the most recent version (24.1.1 at this time). How much resources are you giving to the job?
+ Best,
+Steven",,,
+ns_038,https://neurostars.org/t/31926,"Hi  @Yufeng_He ,
+ Is slice timing defined in your original BOLD jsons?
+ Best,
+Steven",,,
+ns_039,https://neurostars.org/t/36172,"Thanks for reporting this. It looks like this was also encountered in fMRIPrep (see  Recurring ""unexpected keyword argument 'skip_file_prefixes'"" Error · Issue #3478 · nipreps/fmriprep · GitHub  ). I will port over their fix to XCP-D in the next day or two and make a new patch release.",,,
+ns_040,https://neurostars.org/t/36168,"Hi William,
+ For calculating  normCrossCorr  for RBC, we implemented  the XCP definition of that metric  and  fmriprep v1.3’s BOLD reference image selection method  (fmriprep’s versioning jumped from 1.5 to 20.0, so 1.3’s not as far behind 25.2 as it sounds) in C-PAC.
+ The files in the “func” directories with names that end with “_desc-brain_mask.nii.gz” in  https://github.com/ReproBrainChart/CCNP_CPAC/  should be the actual files used for RBC.
+ Try getting the BOLD reference image, binary-masking it and correlating that against the binarized  MNI152NLin2009cAsym .",,,
+ns_041,https://neurostars.org/t/34286,"Hi  @christianparet ,
+ In the future, please format your code and terminal outputs for readability using tickmarks / the  </>  button in the text editor. You can see I edited your post for you this time.
+  christianparet:
+ As can be seen, the software was using the magnitude1 and magnitude2 images from different sessions (ses-V2 and ses-V3, respectively), instead of using the magnitudes from the same session.
+ You can just change your  B0Field*  metadata to be session specific (e.g.,  gre_fmap0_ses_V1) .
+  christianparet:
+ However, with both fields present (i.e.,  IntendedFor  and  B0FieldIdentifier ), I ran into the problem described above.
+ Yes, when  B0Field*  metadata are specified, they override  IntendedFor .
+ Best,
+Steven",,,
+ns_042,https://neurostars.org/t/33575,"I don’t want to resurrect this topic since it’s been solved, but I want to note that the easiest way to get denoised data in your target space is to (1) run fMRIPrep with  --me-output-echos  and whatever output spaces or cifti resolutions you want, (2) run tedana on your individual echoes, and (3) use the ICA components and component table from tedana to denoise the optimally combined data  produced by fMRIPrep in your target spaces , rather than denoising in native space and warping/projecting to your target spaces. The preprocessed data produced by fMRIPrep in your requested spaces is the optimally combined data from tedana, so you shouldn’t need to optimally combine your data separately.",,,
+ns_043,https://neurostars.org/t/31673,,,,
+ns_044,https://neurostars.org/t/33998,"The standard application of tedana involves (1) estimating S0/T2star, (2) calculating the OC time series, (3) applying ME-ICA to generate ICA components that can be used to denoise the data, and (4) denoising the OC data with those ICA components. Tedana will output both the OC data without denoising ( desc-optcom_bold.nii.gz ) and the denoised OC data ( desc-denoised_bold.nii.gz ). You can also use the ICA components generated by tedana to denoise your OC data in a different space (e.g., the MNI-space OC data produced by fMRIPrep), which is what I typically do, or you can use the denoised data and register it to another space.
+ Basically, the answer to your first question is “yes”, and the answer to your second question is “you can denoise the OC data or let tedana do it, and OC and denoising are not mutually exclusive.”",,,
+ns_045,https://neurostars.org/t/34796,"Hi  @monsterkilling  and welcome to neurostars!
+ Your command looks off. The three positional arguments are  bids_dir output_dir {participant} , and you do not have  participant  in your command (e.g., after  D:/data/try ). Also, you specify  output-spaces  twice. I also recommend not disabling FreeSurfer, and specifying a working directory with the  -w  (although that’s not directly related to your error).
+ I also notice you have different slash conventions (e.g., backslashes in  D:\data\things-fmri\ds004192  and forward in  D:/data/try ). I am not a Windows user, and I think people who do user Windows have had luck by using a Linux-like environment (e.g., WSL). That might prove easier for you.
+ Best,
+Steven",,,
+ns_046,https://neurostars.org/t/36344,"Hi  @btaraku ,
+ In the future please format your code with tickmarks / the  </>  button for readability. You can see I edited your above post for you this time.
+  btaraku:
+ Here is the command I am running:
+  fmriprep_app=/path/to/software/fmriprep/containers/25.2.5/fmriprep-25.2.5.sif
+$fmriprep_app $bids_dir $out_dir 'participant' --skip_bids_validation --participant-label $subj
+ I recommend using  singularity run  /  apptainer run  syntax. Also you should use a working directory that is outside  bids_dir.  It’s likely that your syntax did not bind any important files like the license to the container so it couldn’t find it.
+ Try
+  apptainer run \
+  --contain-all \
+  -B /path/to/your/license:/license.txt:ro \
+  -B ${bids_dir}:/bids \
+  -B ${out_dir}:/out \
+  -B ${work_dir}:/work \
+  ${fmriprep_app} \
+  /bids /out participant \
+  -w /work \
+  --participant-label $subj \
+  --fs-license-file /license.txt \
+ Best,
+Steven",,,
+ns_047,https://neurostars.org/t/31746,"Yufeng_He:
+  antsApplyTransforms \
+  -d 3 \
+  -i func_finished_motion.nii.gz \
+  -r b0_ref.nii.gz \
+  -t T1_to_b0_ref.mat \
+  -t bold_ref_to_T1.mat \
+  -o func_inDWI.nii.gz
+ Yes, this looks right.",,,
+ns_048,https://neurostars.org/t/36159,"Hi Steve,
+ Thanks again for your help! Just wanted to let you know that I tried running the same thing with 24.0.0 and it ran successfully without incident. Everything was the same, same dataset, same script, same computers.
+ Best,
+ Yuan",,,
+ns_049,https://neurostars.org/t/34196,"Hi Jo,
+ The bounding box isn’t directly configurable. I have vague memories (that I don’t have the time at the moment to substantiate by looking through the pull request history) that we reduced the bounding box a few years ago, probably in an effort to reduce the size of derivatives.
+ IIRC you get a different bounding box if you use an  MNI152NLin2009cAsym:res-2  vs  MNI152NLin2009cAsym:res-native  (default).
+ You almost need a mini-language to let people do the final resampling how they want, which makes me feel like the final form of this will probably just be a little resampling tool that implements all the options someone could want.",,,
+ns_050,https://neurostars.org/t/28740,"This probably got lost in the refactor. What spaces were they resampled into? I can’t remember off the top of my head where they used to go.
+ They are pretty easy to pull out of FreeSurfer, though. Here you can resample in MNI with a particular BOLD run to ensure that your voxels align with that run:
+  mri_convert sourcedata/freesurfer/sub-XYZ/mri/aseg.{mgz,nii.gz}
+antsApplyTransforms \
+    -i sourcedata/freesurfer/sub-XYZ/mri/aseg.nii.gz \
+    -r sub-XYZ/func/sub-XYZ_task-TASK_space-MNI152NLin2009cAsym_res-2_boldref.nii.gz \
+    -o sub-XYZ_task-TASK_space-MNI152NLin2009cAsym_res-2_seg-aseg_dseg.nii.gz \
+    -n GenericLabel \
+    -t sub-XYZ/anat/sub-XYZ_from-T1w_to-MNI152NLin2009cAsym_mode-image_xfm.h5 \
+    -t sub-XYZ/anat/sub-XYZ_from-fsnative_to-T1w_mode-image_xfm.txt
+ If you want them in T1w space, you would do:
+  antsApplyTransforms \
+    -i sourcedata/freesurfer/sub-XYZ/mri/aseg.nii.gz \
+    -r sub-XYZ/func/sub-XYZ_task-TASK_space-T1w_res-2_boldref.nii.gz \
+    -o sub-XYZ_task-TASK_space-T1w_seg-aseg_dseg.nii.gz \
+    -n GenericLabel \
+    -t sub-XYZ/anat/sub-XYZ_from-fsnative_to-T1w_mode-image_xfm.txt
+ Note that with ANTs, you pass the transform to the final target space first, and from the source space last.",,,
+ns_051,https://neurostars.org/t/34160,"Hi  @Ruben_SR ,
+ In the future please use the Software Support post template for these kinds of posts. You can see that I have edited it in for you this time and you can fill in missing information by editing your post.
+  desc  is not a valid entity for raw data (those that would be input to fMRIPrep). Have you considered using the  acq-<>  entity instead?
+ Best,
+Steven",,,
+ns_052,https://neurostars.org/t/33250,"This is now solved on the GitHub issue page with more detail. In short, the  B0FieldIdentifier  has to be the same for all magnitude and phasediff images within a subject. For example  ""B0FieldIdentifier"": ""sub-x_phasediff_fmap"" . Magnitude images use the same identifier!
+ In this datasets particular case, they already had (for some odd reason) 2 B0FieldIdenfier fields in the magnitude images, and no B0FieldSource field in the BOLD. The presence of the field made SDCFlows ignore  IntendedFor . The existing  IntendedFor  may have worked if you delete all  B0Field**  metadata.
+ Best,
+Steven",,,
+ns_053,https://neurostars.org/t/33479,"Hi  @cchang ,
+  cchang:
+  │   │   └── fmap/
+│   │       ├── sub-01_ses-01_AP_fmap.nii.gz
+│   │       └── sub-01_ses-01_PA_fmap.nii.gz
+ These names are not BIDS valid. They should be  dir-AP / dir-PA . Also, if you are doing reverse phase encoding fieldmaps / PEPOLAR, they should have the  epi  suffix. See more here:  Magnetic Resonance Imaging - Brain Imaging Data Structure 1.11.1
+  cchang:
+ I’m curious, since I’m rerunning the docker command when it crashes, would you recommend that I clear out my “work” directory?
+ Worth a shot.
+  cchang:
+ I’m actually running fmri on a docker application on my Mac since it has an M2 chip (hence the “arm” specification in my docker command).
+ I don’t see any  arm  specification. I see a  linux/amd64 , and  amd64  usually refers to Intel chips to my understanding, not Apple Silicon.
+  cchang:
+ My fmriprep outputs are stored separately in a derivatives folder under the root folder and not under the subject specific folder that holds the bids compliant unprocessed data. Is this data structure compliant with how fmriprep outputs are usually stored?
+ Yes, the subject folders in the BIDS root directory should only contain raw data. Derived data goes in  derivatives .
+ Best,
+Steven",,,
+ns_054,https://neurostars.org/t/34626,"Hi  @Edward_Ester ,
+ In the future, please use the Software Support post category and post template. You can see I have edited your post for you this time. You may edit your post to add in the missing information to help us assist you.
+ Do other errors precede this one in the log? Do you rerun with a fresh working directory? Have you confirmed with resource management tools such as  seff  (if using a SLURM cluster) that memory limits were not hit?
+ Do other subjects get this message?
+  Edward_Ester:
+  	Topup::topup_clp::topup_clp: Unrealistic read-out time, should be in range 0.01-0.2 s
+ Best,
+Steven",,,
+ns_055,https://neurostars.org/t/34629,"The relevant text is definitely missing, and I see it’s also missing from  one of my own CITATION.html files .
+ I  think  I see the problem. It looks like the parent workflow where  init_bold_t2smap_wf  is run ( init_bold_native_wf ) is using a vanilla Nipype workflow object instead of the Niworkflows LiterateWorkflow. My guess is that having a regular Workflow between LiterateWorkflows prevents the embedded LiterateWorkflows’ descriptions from being compiled.
+ EDIT: I’ve opened an issue about this.  Multi-echo processing-related text is not included in boilerplate · Issue #3576 · nipreps/fmriprep · GitHub",,,
+ns_056,https://neurostars.org/t/31655,"I found a solution!
+ Just to close this entry, and as a reference for future.
+ It seems the problem was solved when I made a different work directory per participant, it seems that previously it would perhaps try to pull the information from other subjects work directories, but this issue was resolved by adding the following to the batch script of slurm job using singularity:
+  First define the parent working directory: WORK_BASE_DIR=${PARENT_DIR_BASE}fMRIprep_work/
+I have a list of participants I am running this job on: # List of participants to process
+subnrs=(sub-PP1 sub-PP2 sub-PP3 sub-PP4 sub-PP5... sub-PP31)
+# Define parent directories (fill with pathway of your specific directories)
+PARENT_DIR_BASE= ...
+BIDS_DIR=${PARENT_DIR_BASE}.../
+DERIVS_BASE_DIR=${PARENT_DIR_BASE}.../
+WORK_BASE_DIR=${PARENT_DIR_BASE}.../
+SUBID=${subnrs[$SLURM_ARRAY_TASK_ID-1]}
+PARTICIPANT_WORK_DIR=${WORK_BASE_DIR}${SUBID}/
+# Create the work directory if it doesn't exist
+mkdir -p $PARTICIPANT_WORK_DIR
+singularity run --cleanenv -B $PARENT_DIR_BASE \
+    /cm/shared/singularity_images/f/fmriprep-23.0.2.sif \
+    $BIDS_DIR $PARTICIPANT_DERIVS_DIR \
+ This seems to have solved the issue I was running into before of:
+FileNotFoundError: No such file or directory with regards to the N4 bias field correction or ICA AROMA",,,
+ns_057,https://neurostars.org/t/34710,"Hi  @Avantika_Mathur ,
+ Your BOLD jsons do not have  PhaseEncodingDirection  or  TotalReadoutTime  defined.
+ Best,
+Steven",,,
+ns_058,https://neurostars.org/t/32918,"Hi  @meishai  can you try 25.0.0, and confirm that you do not get artifacts without any SDC? You can also consider SynBOLD-DisCo to create a synthetic fmap input.
+ Best,
+Steven",,,
+ns_059,https://neurostars.org/t/31514,"Yup, there was a small bug where  .lstrip('sub-')  was used, which should have been  .removeprefix('sub-') . That will be fixed in the next release.",,,
+ns_060,https://neurostars.org/t/36362,"Update: found the root cause for those two subjects, and it’s resolved. I apologize for my delayed response.
+ Turned out to be a nipype thread-allocation deadlock. fMRIPrep was auto-deriving omp_nthreads=7 from --nprocs 8 (never set explicitly). With 2 BOLD runs per participant, two nodes each trying to claim 7 of the 8 available threads could never both be scheduled (confirmed via repeating “Cannot allocate job… 7 threads” messages in a -vvv diagnostic run that never progressed past that point). This also explains why it was intermittent across participants rather than universal….whether the deadlock actually triggers seems to depend on nipype’s internal scheduling timing for that particular run, not a deterministic per-participant difference.
+ Fix: explicit --omp-nthreads 2. Reran the two subjects with this added, and both now complete successfully with full expected output (desc-preproc_bold.nii.gz and desc-confounds_timeseries.tsv for both tasks). Added the flag to the real batch script for any future runs.
+ Thanks for the diagnostic suggestions (explicit --level full, --write-graph, -vvv, fresh work dir). That combination is what actually surfaced the thread-allocation messages clearly enough to pin this down. Happy to share the full diagnostic log if it’d be useful for anyone else who runs into similar intermittent fMRIPrep failures with multi-run participants.",,,
+ns_061,https://neurostars.org/t/31392,"Thanks  @Steven , I can’t seem to edit the original post so extra info below:
+ Version 24.1.0 (then 24.1.1)
+ BIDS validator used
+  https://bids-standard.github.io/bids-validator/
+ Linux HPC system
+ I managed to successfully run it using version 24.1.1 after moving the cache to an area with more storage space (as suggested previously  Cleaning up .cache ) as these were defaulting to a home area (without much space).
+ Thanks!",,,
+ns_062,https://neurostars.org/t/32557,"Hi  @ava17 ,
+ If you cannot increase your memory allowance on docker further by going into the docker desktop settings, then you can loop across fmriprep commands with different  BIDS filter files  to run individual tasks.
+ Best,
+Steven",,,
+ns_063,https://neurostars.org/t/34190,"Thank you very much for your detailed explanation. Regarding the path issue, I have resolved it by referring to the example on the BIDS website. Thanks again!",,,
+ns_064,https://neurostars.org/t/30926,"Hi  @elaurent ,
+ Yes I would try updating and rerunning.
+ Best,
+Steven",,,
+ns_065,https://neurostars.org/t/33583,"Hi  @Ibai_Azpeitia_Loiti1 ,
+ In the future please fill out the entire software support template. You can see I edited in for you this time, you can edit your post to add the missing information.
+  Ibai_Azpeitia_Loiti1:
+ I can’t find the functional data projected onto the surface (e.g.,  func.gii  or  .dtseries.nii ).
+ You did not specify any CIFTI (e.g.,  —cifti-output) or GIFTI (e.g., —output-spaces fsnative ) output.
+ Best,
+Steven",,,
+ns_066,https://neurostars.org/t/33913,"Hi  @selma0817 ,
+ If it passes online bids validation, I would say you’re safe to skip in fmriprep.
+ Best,
+Steven",,,
+ns_067,https://neurostars.org/t/32058,"Okay, it looks like you have a DataLad dataset, but have not fetched the dataset contents yet. I don’t know if you’re using OpenNeuro data, but  OpenNeuro Quickstart Guide: Accessing OpenNeuro datasets via DataLad — The DataLad Handbook  has a good introduction that applies to most neuroimaging datasets you might retrieve with DataLad.",,,
+ns_068,https://neurostars.org/t/31604,"Hi  @Alisha_Kodibagkar , and welcome to neurostars!
+ Can you try adding   --propagate=NONE  to your sbatch arguments?
+ Also, it is recommended to update to most recent version, not skipping bids validation (the BIDS report missing in your original post may help), and not using  --fs-no-reconall  flag.
+  Alisha_Kodibagkar:
+  --nthreads 16 \
+--omp-nthreads 16 \
+--n-cpus 8
+ I think you included the  n-cpus 8  flag by mistake? Since you already defined nthreads above.
+ Additionally, you should set the  --mem  flag to something slightly below what you are giving the job via SBATCH parameters.
+ Best,
+Steven",,,
+ns_069,https://neurostars.org/t/34787,"Hi  @Ibai_Azpeitia_Loiti ,
+ This usually indicates a poor quality T1w. Do all images get this error in your study, and have you visualized the T1w?
+ Best,
+Steven",,,
+ns_070,https://neurostars.org/t/33803,"Hi Steven,
+ I was able to figure out. My work folder had output from a separate process.
+ Thanks!",,,

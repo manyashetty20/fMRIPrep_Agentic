@@ -1,0 +1,1038 @@
+id,source,run_id,attempt,log_text,true_label
+own_001,own_seen,20260827T100954Z_05392d0d,1,"less (SyN) estimation was requested, but PhaseEncodingDirection information appears to be absent.
+260827-10:10:49,885 nipype.workflow IMPORTANT:
+	 Running fMRIPrep version 25.2.3
+
+         License NOTICE ##################################################
+         fMRIPrep 25.2.3
+         Copyright The NiPreps Developers.
+         
+         This product includes software developed by
+         the NiPreps Community (https://nipreps.org/).
+         
+         Portions of this software were developed at the Department of
+         Psychology at Stanford University, Stanford, CA, US.
+         
+         This software is also distributed as a Docker container image.
+         The bootstrapping file for the image (""Dockerfile"") is licensed
+         under the MIT License.
+         
+         This software may be distributed through an add-on package called
+         ""Docker Wrapper"" that is under the BSD 3-clause License.
+         #################################################################
+260827-10:10:49,885 nipype.workflow IMPORTANT:
+	 Building fMRIPrep's workflow:
+           * BIDS dataset path: /data.
+           * Participants and sessions: sub-01 (2 sessions).
+           * Run identifier: 20260827-101027_de4bc7b8-7e09-4c6f-9d95-fc5b071653ea.
+           * Output spaces: MNI152NLin2009cAsym:res-native.
+           * Pre-run FreeSurfer's SUBJECTS_DIR: /out/sourcedata/freesurfer.
+260827-10:10:51,273 nipype.workflow INFO:
+	 ANAT Stage 1: Adding template workflow
+260827-10:10:51,698 nipype.workflow INFO:
+	 ANAT Stage 2: Preparing brain extraction workflow
+260827-10:10:51,824 nipype.workflow INFO:
+	 ANAT Stage 3: Preparing segmentation workflow
+260827-10:10:51,827 nipype.workflow INFO:
+	 ANAT Stage 4: Preparing normalization workflow for ['MNI152NLin2009cAsym']
+260827-10:10:51,834 nipype.workflow INFO:
+	 ANAT Skipping Stages 5+
+260827-10:10:52,57 nipype.workflow ERROR:
+	 Fieldmap-less (SyN) estimation was requested, but PhaseEncodingDirection information appears to be absent.
+",syn_pe_absent
+own_002,own_seen,20260827T122118Z_413d933c,2,"data term 'RepetitionTime' unavailable for file /data/sub-01/ses-retest/func/sub-01_ses-retest_task-covertverbgeneration_bold.nii.gz.""
+260827-12:22:21,190 nipype.workflow IMPORTANT:
+	 Running fMRIPrep version 24.1.1
+
+         License NOTICE ##################################################
+         fMRIPrep 24.1.1
+         Copyright The NiPreps Developers.
+         
+         This product includes software developed by
+         the NiPreps Community (https://nipreps.org/).
+         
+         Portions of this software were developed at the Department of
+         Psychology at Stanford University, Stanford, CA, US.
+         
+         This software is also distributed as a Docker container image.
+         The bootstrapping file for the image (""Dockerfile"") is licensed
+         under the MIT License.
+         
+         This software may be distributed through an add-on package called
+         ""Docker Wrapper"" that is under the BSD 3-clause License.
+         #################################################################
+260827-12:22:21,205 nipype.workflow IMPORTANT:
+	 Building fMRIPrep's workflow:
+           * BIDS dataset path: /data.
+           * Participant list: ['01'].
+           * Run identifier: 20260827-122209_5ab2fb10-d2e0-4679-a4e3-c30982778814.
+           * Output spaces: MNI152NLin2009cAsym:res-native.
+           * Pre-run FreeSurfer's SUBJECTS_DIR: /out/sourcedata/freesurfer.
+260827-12:22:21,485 nipype.workflow INFO:
+	 ANAT Stage 1: Adding template workflow
+260827-12:22:21,785 nipype.workflow INFO:
+	 ANAT Stage 2: Preparing brain extraction workflow
+260827-12:22:21,848 nipype.workflow INFO:
+	 ANAT Stage 3: Preparing segmentation workflow
+260827-12:22:21,851 nipype.workflow INFO:
+	 ANAT Stage 4: Preparing normalization workflow for ['MNI152NLin2009cAsym']
+260827-12:22:21,857 nipype.workflow INFO:
+	 ANAT Skipping Stages 5+
+260827-12:22:21,987 nipype.workflow INFO:
+	 No single-band-reference found for sub-01_ses-retest_task-covertverbgeneration_bold.nii.gz.
+",skip
+own_003,own_seen,20260827T122711Z_9a8494fd,1,"ValueError: Fieldmap-less (SyN) estimation was requested, but PhaseEncodingDirection information appears to be absent.
+260827-12:27:48,523 nipype.workflow IMPORTANT:
+	 Running fMRIPrep version 24.1.1
+
+         License NOTICE ##################################################
+         fMRIPrep 24.1.1
+         Copyright The NiPreps Developers.
+         
+         This product includes software developed by
+         the NiPreps Community (https://nipreps.org/).
+         
+         Portions of this software were developed at the Department of
+         Psychology at Stanford University, Stanford, CA, US.
+         
+         This software is also distributed as a Docker container image.
+         The bootstrapping file for the image (""Dockerfile"") is licensed
+         under the MIT License.
+         
+         This software may be distributed through an add-on package called
+         ""Docker Wrapper"" that is under the BSD 3-clause License.
+         #################################################################
+260827-12:27:48,540 nipype.workflow IMPORTANT:
+	 Building fMRIPrep's workflow:
+           * BIDS dataset path: /data.
+           * Participant list: ['01'].
+           * Run identifier: 20260827-122736_4f1a1fc8-1e34-4e9b-b02c-682e3c34f09f.
+           * Output spaces: MNI152NLin2009cAsym:res-native.
+           * Pre-run FreeSurfer's SUBJECTS_DIR: /out/sourcedata/freesurfer.
+260827-12:27:48,859 nipype.workflow INFO:
+	 ANAT Stage 1: Adding template workflow
+260827-12:27:49,229 nipype.workflow INFO:
+	 ANAT Stage 2: Preparing brain extraction workflow
+260827-12:27:49,293 nipype.workflow INFO:
+	 ANAT Stage 3: Preparing segmentation workflow
+260827-12:27:49,296 nipype.workflow INFO:
+	 ANAT Stage 4: Preparing normalization workflow for ['MNI152NLin2009cAsym']
+260827-12:27:49,302 nipype.workflow INFO:
+	 ANAT Skipping Stages 5+
+260827-12:27:49,447 nipype.workflow ERROR:
+	 Fieldmap-less (SyN) estimation was requested, but PhaseEncodingDirection information appears to be absent.
+",syn_pe_absent
+own_004,own_seen,20260827T122711Z_9a8494fd,2,"adata term 'RepetitionTime' unavailable for file /data/sub-01/ses-retest/func/sub-01_ses-retest_task-covertverbgeneration_bold.nii.gz.""
+260827-12:28:03,741 nipype.workflow IMPORTANT:
+	 Running fMRIPrep version 24.1.1
+
+         License NOTICE ##################################################
+         fMRIPrep 24.1.1
+         Copyright The NiPreps Developers.
+         
+         This product includes software developed by
+         the NiPreps Community (https://nipreps.org/).
+         
+         Portions of this software were developed at the Department of
+         Psychology at Stanford University, Stanford, CA, US.
+         
+         This software is also distributed as a Docker container image.
+         The bootstrapping file for the image (""Dockerfile"") is licensed
+         under the MIT License.
+         
+         This software may be distributed through an add-on package called
+         ""Docker Wrapper"" that is under the BSD 3-clause License.
+         #################################################################
+260827-12:28:03,758 nipype.workflow IMPORTANT:
+	 Building fMRIPrep's workflow:
+           * BIDS dataset path: /data.
+           * Participant list: ['01'].
+           * Run identifier: 20260827-122753_705127fc-98b2-4415-9b93-c934cda2743d.
+           * Output spaces: MNI152NLin2009cAsym:res-native.
+           * Pre-run FreeSurfer's SUBJECTS_DIR: /out/sourcedata/freesurfer.
+260827-12:28:04,43 nipype.workflow INFO:
+	 ANAT Stage 1: Adding template workflow
+260827-12:28:04,373 nipype.workflow INFO:
+	 ANAT Stage 2: Preparing brain extraction workflow
+260827-12:28:04,438 nipype.workflow INFO:
+	 ANAT Stage 3: Preparing segmentation workflow
+260827-12:28:04,441 nipype.workflow INFO:
+	 ANAT Stage 4: Preparing normalization workflow for ['MNI152NLin2009cAsym']
+260827-12:28:04,448 nipype.workflow INFO:
+	 ANAT Skipping Stages 5+
+260827-12:28:04,574 nipype.workflow INFO:
+	 No single-band-reference found for sub-01_ses-retest_task-covertverbgeneration_bold.nii.gz.
+",skip
+own_005,own_seen,20260829T070732Z_f8319360,1,"fieldmaps,slicetiming,sbref,t2w,flair,fmap-jacobian} ...]]
+                [--force {bbr,no-bbr,syn-sdc,fmap-jacobian} [{bbr,no-bbr,syn-sdc,fmap-jacobian} ...]]
+                [--output-spaces [OUTPUT_SPACES ...]]
+                [--longitudinal LONGITUDINAL]
+                [--bold2anat-init {auto,t1w,t2w,header}]
+                [--bold2anat-dof {6,9,12}] [--force-bbr FORCE_BBR]
+                [--force-no-bbr FORCE_NO_BBR]
+                [--slice-time-ref SLICE_TIME_REF] [--dummy-scans DUMMY_SCANS]
+                [--fallback-total-readout-time FALLBACK_TOTAL_READOUT_TIME]
+                [--random-seed _RANDOM_SEED]
+                [--me-t2s-fit-method {curvefit,loglin}]
+                [--output-layout {bids,legacy}] [--me-output-echos]
+                [--aggregate-session-reports AGGR_SES_REPORTS]
+                [--medial-surface-nan] [--project-goodvoxels]
+                [--md-only-boilerplate] [--cifti-output [{91k,170k}]]
+                [--msm | --no-msm] [--return-all-components]
+                [--fd-spike-threshold REGRESSORS_FD_TH]
+                [--dvars-spike-threshold REGRESSORS_DVARS_TH]
+                [--skull-strip-template SKULL_STRIP_TEMPLATE]
+                [--skull-strip-fixed-seed]
+                [--skull-strip-t1w {auto,skip,force}] [--fmap-bspline]
+                [--fmap-no-demean] [--use-syn-sdc [{warn,error}]]
+                [--force-syn FORCE_SYN] [--fs-license-file FILE]
+                [--fs-subjects-dir PATH] [--submm-recon | --no-submm-recon]
+                [--fs-no-reconall] [--fs-no-resume] [--track-carbon]
+                [--country-code COUNTRY_CODE] [--version] [-v] [-w WORK_DIR]
+                [--clean-workdir] [--resource-monitor] [--config-file FILE]
+                [--write-graph] [--stop-on-first-crash] [--notrack]
+                [--debug {compcor,fieldmaps,pdb,all} [{compcor,fieldmaps,pdb,all} ...]]
+                bids_dir output_dir {participant}
+fmriprep: error: unrecognized arguments: --session-id retest
+",cli_invalid_flag
+own_006,own_seen,20260829T073848Z_8aaa99cb,1,": 4
+	     -- intensity log diff: abs(2.20171e-05)  <= 0.001  :-)
+	     -- diff. to prev. transform: 0.00406252  <= 0.01   :-)
+
+	Resolution: 0  S( 256 256 256 )  T( 256 256 256 )
+	 Iteration(f): 1
+	     -- intensity log diff: abs(-0.00344594) 
+	     -- diff. to prev. transform: 0.245072
+	 Iteration(f): 2
+	     -- intensity log diff: abs(-0.0015274) 
+	     -- diff. to prev. transform: 0.143823
+	 Iteration(f): 3
+	     -- intensity log diff: abs(-0.000694949)  <= 0.001  :-)
+	     -- diff. to prev. transform: 0.0835843
+	 Iteration(f): 4
+	     -- intensity log diff: abs(-0.000326097)  <= 0.001  :-)
+	     -- diff. to prev. transform: 0.048187
+	 Iteration(f): 5
+Stderr:
+	makeIsotropic WARNING: not different enough, won't reslice!
+	Killed
+Traceback:
+	Traceback (most recent call last):
+	  File ""/app/.pixi/envs/fmriprep/lib/python3.12/site-packages/nipype/interfaces/base/core.py"", line 402, in run
+	    runtime = self._post_run_hook(runtime)
+	              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+	  File ""/app/.pixi/envs/fmriprep/lib/python3.12/site-packages/niworkflows/interfaces/freesurfer.py"", line 242, in _post_run_hook
+	    fix_lta_length(lta_file)
+	  File ""/app/.pixi/envs/fmriprep/lib/python3.12/site-packages/niworkflows/interfaces/freesurfer.py"", line 388, in fix_lta_length
+	    lines = Path(lta_file).read_text().splitlines(keepends=True)
+	            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+	  File ""/app/.pixi/envs/fmriprep/lib/python3.12/pathlib.py"", line 1027, in read_text
+	    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+	         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+	  File ""/app/.pixi/envs/fmriprep/lib/python3.12/pathlib.py"", line 1013, in open
+	    return io.open(self, mode, buffering, encoding, errors, newline)
+	           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+	FileNotFoundError: [Errno 2] No such file or directory: '/out/work/fmriprep_25_2_wf/sub_01_ses_multi-5553_wf/anat_fit_wf/surface_recon_wf/fsnative2t1w_xfm/T1_robustreg.lta'
+
+
+",oom
+own_007,own_seen,20260829T120726Z_6ec7c94a,1,",slicetiming,sbref,t2w,flair,fmap-jacobian} [{fieldmaps,slicetiming,sbref,t2w,flair,fmap-jacobian} ...]]
+                [--output-spaces [OUTPUT_SPACES ...]] [--longitudinal]
+                [--bold2t1w-init {register,header}] [--bold2t1w-dof {6,9,12}]
+                [--bold2anat-init {auto,t1w,t2w,header}]
+                [--bold2anat-dof {6,9,12}] [--force-bbr] [--force-no-bbr]
+                [--slice-time-ref SLICE_TIME_REF] [--dummy-scans DUMMY_SCANS]
+                [--random-seed _RANDOM_SEED]
+                [--me-t2s-fit-method {curvefit,loglin}]
+                [--output-layout {bids,legacy}] [--me-output-echos]
+                [--aggregate-session-reports AGGR_SES_REPORTS]
+                [--medial-surface-nan] [--project-goodvoxels]
+                [--md-only-boilerplate] [--cifti-output [{91k,170k}]]
+                [--no-msm] [--use-aroma USE_AROMA]
+                [--aroma-melodic-dimensionality AROMA_MELODIC_DIM]
+                [--error-on-aroma-warnings AROMA_ERR_ON_WARN]
+                [--return-all-components]
+                [--fd-spike-threshold REGRESSORS_FD_TH]
+                [--dvars-spike-threshold REGRESSORS_DVARS_TH]
+                [--skull-strip-template SKULL_STRIP_TEMPLATE]
+                [--skull-strip-fixed-seed]
+                [--skull-strip-t1w {auto,skip,force}] [--fmap-bspline]
+                [--fmap-no-demean] [--use-syn-sdc [{warn,error}]]
+                [--force-syn] [--fs-license-file FILE]
+                [--fs-subjects-dir PATH] [--no-submm-recon] [--fs-no-reconall]
+                [--fs-no-resume] [--track-carbon]
+                [--country-code COUNTRY_CODE] [--version] [-v] [-w WORK_DIR]
+                [--clean-workdir] [--resource-monitor] [--config-file FILE]
+                [--write-graph] [--stop-on-first-crash] [--notrack]
+                [--debug {compcor,fieldmaps,pdb,all} [{compcor,fieldmaps,pdb,all} ...]]
+                bids_dir output_dir {participant}
+fmriprep: error: unrecognized arguments: sub-01
+",cli_invalid_flag
+own_008,own_seen,20260829T120804Z_d9e951ae,1," define 'SliceTiming' for this file. If you don't provide this information slice time correction will not be possible. 'Slice Timing' is the time at which each slice was acquired within each volume (frame) of the acquisition. Slice timing is not slice order -- rather, it is a list of times containing the time (in seconds) of each slice acquisition in relation to the beginning of volume acquisition. (code: 13 - SLICE_TIMING_NOT_DEFINED)
+		./sub-01/ses-retest/func/sub-01_ses-retest_task-covertverbgeneration_bold.nii.gz
+		./sub-01/ses-retest/func/sub-01_ses-retest_task-fingerfootlips_bold.nii.gz
+		./sub-01/ses-retest/func/sub-01_ses-retest_task-linebisection_bold.nii.gz
+		./sub-01/ses-retest/func/sub-01_ses-retest_task-overtverbgeneration_bold.nii.gz
+		./sub-01/ses-retest/func/sub-01_ses-retest_task-overtwordrepetition_bold.nii.gz
+		./sub-01/ses-test/func/sub-01_ses-test_task-covertverbgeneration_bold.nii.gz
+		./sub-01/ses-test/func/sub-01_ses-test_task-fingerfootlips_bold.nii.gz
+		./sub-01/ses-test/func/sub-01_ses-test_task-linebisection_bold.nii.gz
+		./sub-01/ses-test/func/sub-01_ses-test_task-overtverbgeneration_bold.nii.gz
+		./sub-01/ses-test/func/sub-01_ses-test_task-overtwordrepetition_bold.nii.gz
+
+	Please visit https://neurostars.org/search?q=SLICE_TIMING_NOT_DEFINED for existing conversations about this issue.
+
+	2: [WARN] The recommended file /README is missing. See Section 03 (Modality agnostic files) of the BIDS specification. (code: 101 - README_FILE_MISSING)
+
+	Please visit https://neurostars.org/search?q=README_FILE_MISSING for existing conversations about this issue.
+
+        Summary:                Available Tasks:        Available Modalities: 
+        60 Files, 1.19GB                                MRI                   
+        3 - Subjects                                                          
+        2 - Sessions                                                          
+
+
+	If you have any questions, please post on https://neurostars.org/tags/bids.
+",skip
+own_009,own_seen,20260829T120804Z_d9e951ae,2,"le"") is licensed
+         under the MIT License.
+         
+         This software may be distributed through an add-on package called
+         ""Docker Wrapper"" that is under the BSD 3-clause License.
+         #################################################################
+260829-12:08:52,576 nipype.workflow IMPORTANT:
+	 Building fMRIPrep's workflow:
+           * BIDS dataset path: /data.
+           * Participant list: ['01'].
+           * Run identifier: 20260829-120839_e0ba73d2-fb5b-4967-a1fd-b79fa9a2cca8.
+           * Output spaces: MNI152NLin2009cAsym:res-native.
+           * Pre-run FreeSurfer's SUBJECTS_DIR: /out/sourcedata/freesurfer.
+260829-12:08:53,4 nipype.workflow INFO:
+	 ANAT Stage 1: Adding template workflow
+260829-12:08:53,420 nipype.workflow INFO:
+	 ANAT Stage 2: Preparing brain extraction workflow
+260829-12:08:53,487 nipype.workflow INFO:
+	 ANAT Stage 3: Preparing segmentation workflow
+260829-12:08:53,490 nipype.workflow INFO:
+	 ANAT Stage 4: Preparing normalization workflow for ['MNI152NLin2009cAsym']
+260829-12:08:53,497 nipype.workflow INFO:
+	 ANAT Stage 5: Preparing surface reconstruction workflow
+260829-12:08:53,512 nipype.workflow INFO:
+	 ANAT Stage 6: Preparing mask refinement workflow
+260829-12:08:53,514 nipype.workflow INFO:
+	 ANAT No T2w images provided - skipping Stage 7
+260829-12:08:53,514 nipype.workflow INFO:
+	 ANAT Stage 8: Creating GIFTI surfaces for ['white', 'pial', 'midthickness', 'sphere_reg', 'sphere']
+260829-12:08:53,527 nipype.workflow INFO:
+	 ANAT Stage 8: Creating GIFTI metrics for ['thickness', 'sulc']
+260829-12:08:53,533 nipype.workflow INFO:
+	 ANAT Stage 8a: Creating cortical ribbon mask
+260829-12:08:53,535 nipype.workflow INFO:
+	 ANAT Stage 9: Creating fsLR registration sphere
+260829-12:08:53,538 nipype.workflow INFO:
+	 ANAT Stage 10: Creating MSM-Sulc registration sphere
+260829-12:08:53,679 nipype.workflow ERROR:
+	 Fieldmap-less (SyN) estimation was requested, but PhaseEncodingDirection information appears to be absent.
+",syn_pe_absent
+own_010,own_seen,20260829T120804Z_d9e951ae,3," this. If white, pass --whitebgdst
+
+	   - Max Resolution used: 2
+	     -- gpS ( 64 , 50 , 64 )
+	     -- gpT ( 64 , 50 , 64 )
+Stderr:
+	Killed
+Traceback:
+	Traceback (most recent call last):
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/base/core.py"", line 453, in aggregate_outputs
+	    setattr(outputs, key, val)
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/base/traits_extension.py"", line 330, in validate
+	    value = super(File, self).validate(objekt, name, value, return_pathlike=True)
+	            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/base/traits_extension.py"", line 135, in validate
+	    self.error(objekt, name, str(value))
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/traits/base_trait_handler.py"", line 74, in error
+	    raise TraitError(
+	traits.trait_errors.TraitError: The 'out_file' trait of a RobustTemplateOutputSpec instance must be a pathlike object or string representing an existing file, but a value of '/tmp/work/fmriprep_24_1_wf/sub_01_wf/anat_fit_wf/anat_template_wf/anat_merge/sub-01_ses-retest_T1w_noise_corrected_template.nii.gz' <class 'str'> was specified.
+
+	During handling of the above exception, another exception occurred:
+
+	Traceback (most recent call last):
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/base/core.py"", line 400, in run
+	    outputs = self.aggregate_outputs(runtime)
+	              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/base/core.py"", line 460, in aggregate_outputs
+	    raise FileNotFoundError(msg)
+	FileNotFoundError: No such file or directory '/tmp/work/fmriprep_24_1_wf/sub_01_wf/anat_fit_wf/anat_template_wf/anat_merge/sub-01_ses-retest_T1w_noise_corrected_template.nii.gz' for output 'out_file' of a StructuralReference interface
+
+
+",skip
+own_011,own_seen,20260829T122648Z_7242b0c9,3,"file"") is licensed
+         under the MIT License.
+         
+         This software may be distributed through an add-on package called
+         ""Docker Wrapper"" that is under the BSD 3-clause License.
+         #################################################################
+260829-12:27:56,145 nipype.workflow IMPORTANT:
+	 Building fMRIPrep's workflow:
+           * BIDS dataset path: /data.
+           * Participant list: ['01', '02', '03'].
+           * Run identifier: 20260829-122744_9e4b8b43-b543-4961-b88d-cb2ac31bd12e.
+           * Output spaces: MNI152NLin2009cAsym:res-native.
+           * Pre-run FreeSurfer's SUBJECTS_DIR: /out/sourcedata/freesurfer.
+260829-12:27:56,417 nipype.workflow INFO:
+	 ANAT Stage 1: Adding template workflow
+260829-12:27:56,722 nipype.workflow INFO:
+	 ANAT Stage 2: Preparing brain extraction workflow
+260829-12:27:56,785 nipype.workflow INFO:
+	 ANAT Stage 3: Preparing segmentation workflow
+260829-12:27:56,788 nipype.workflow INFO:
+	 ANAT Stage 4: Preparing normalization workflow for ['MNI152NLin2009cAsym']
+260829-12:27:56,795 nipype.workflow INFO:
+	 ANAT Stage 5: Preparing surface reconstruction workflow
+260829-12:27:56,810 nipype.workflow INFO:
+	 ANAT Stage 6: Preparing mask refinement workflow
+260829-12:27:56,812 nipype.workflow INFO:
+	 ANAT No T2w images provided - skipping Stage 7
+260829-12:27:56,812 nipype.workflow INFO:
+	 ANAT Stage 8: Creating GIFTI surfaces for ['white', 'pial', 'midthickness', 'sphere_reg', 'sphere']
+260829-12:27:56,825 nipype.workflow INFO:
+	 ANAT Stage 8: Creating GIFTI metrics for ['thickness', 'sulc']
+260829-12:27:56,831 nipype.workflow INFO:
+	 ANAT Stage 8a: Creating cortical ribbon mask
+260829-12:27:56,834 nipype.workflow INFO:
+	 ANAT Stage 9: Creating fsLR registration sphere
+260829-12:27:56,836 nipype.workflow INFO:
+	 ANAT Stage 10: Creating MSM-Sulc registration sphere
+260829-12:27:56,990 nipype.workflow INFO:
+	 No single-band-reference found for sub-01_ses-retest_task-covertverbgeneration_bold.nii.gz.
+",skip
+own_012,own_seen,20260829T122802Z_eb4bc18d,3,"idator(item) for item in iterable)
+	                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/traits/trait_list_object.py"", line 865, in _item_validator
+	    return trait_validator(object, self.name, value)
+	           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/base/traits_extension.py"", line 330, in validate
+	    value = super(File, self).validate(objekt, name, value, return_pathlike=True)
+	            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/base/traits_extension.py"", line 135, in validate
+	    self.error(objekt, name, str(value))
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/traits/base_trait_handler.py"", line 74, in error
+	    raise TraitError(
+	traits.trait_errors.TraitError: Each element of the 'transform_outputs' trait of a RobustTemplateOutputSpec instance must be a pathlike object or string representing an existing file, but a value of '/out/work/fmriprep_24_1_wf/sub_01_wf/anat_fit_wf/anat_template_wf/anat_merge/tp1.lta' <class 'str'> was specified.
+
+	During handling of the above exception, another exception occurred:
+
+	Traceback (most recent call last):
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/base/core.py"", line 400, in run
+	    outputs = self.aggregate_outputs(runtime)
+	              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/base/core.py"", line 460, in aggregate_outputs
+	    raise FileNotFoundError(msg)
+	FileNotFoundError: No such file or directory '['/out/work/fmriprep_24_1_wf/sub_01_wf/anat_fit_wf/anat_template_wf/anat_merge/tp1.lta', '/out/work/fmriprep_24_1_wf/sub_01_wf/anat_fit_wf/anat_template_wf/anat_merge/tp2.lta']' for output 'transform_outputs' of a StructuralReference interface
+
+
+",skip
+own_013,own_seen,20260829T131515Z_b0b657fe,1,"eldmaps,slicetiming,sbref,t2w,flair,fmap-jacobian} ...]]
+                [--output-spaces [OUTPUT_SPACES ...]] [--longitudinal]
+                [--bold2t1w-init {register,header}] [--bold2t1w-dof {6,9,12}]
+                [--bold2anat-init {auto,t1w,t2w,header}]
+                [--bold2anat-dof {6,9,12}] [--force-bbr] [--force-no-bbr]
+                [--slice-time-ref SLICE_TIME_REF] [--dummy-scans DUMMY_SCANS]
+                [--random-seed _RANDOM_SEED]
+                [--me-t2s-fit-method {curvefit,loglin}]
+                [--output-layout {bids,legacy}] [--me-output-echos]
+                [--aggregate-session-reports AGGR_SES_REPORTS]
+                [--medial-surface-nan] [--project-goodvoxels]
+                [--md-only-boilerplate] [--cifti-output [{91k,170k}]]
+                [--no-msm] [--use-aroma USE_AROMA]
+                [--aroma-melodic-dimensionality AROMA_MELODIC_DIM]
+                [--error-on-aroma-warnings AROMA_ERR_ON_WARN]
+                [--return-all-components]
+                [--fd-spike-threshold REGRESSORS_FD_TH]
+                [--dvars-spike-threshold REGRESSORS_DVARS_TH]
+                [--skull-strip-template SKULL_STRIP_TEMPLATE]
+                [--skull-strip-fixed-seed]
+                [--skull-strip-t1w {auto,skip,force}] [--fmap-bspline]
+                [--fmap-no-demean] [--use-syn-sdc [{warn,error}]]
+                [--force-syn] [--fs-license-file FILE]
+                [--fs-subjects-dir PATH] [--no-submm-recon] [--fs-no-reconall]
+                [--fs-no-resume] [--track-carbon]
+                [--country-code COUNTRY_CODE] [--version] [-v] [-w WORK_DIR]
+                [--clean-workdir] [--resource-monitor] [--config-file FILE]
+                [--write-graph] [--stop-on-first-crash] [--notrack]
+                [--debug {compcor,fieldmaps,pdb,all} [{compcor,fieldmaps,pdb,all} ...]]
+                bids_dir output_dir {participant}
+fmriprep: error: argument --use-syn-sdc: invalid choice: 'sub-01' (choose from 'warn', 'error')
+",cli_invalid_flag
+own_014,own_seen,20260829T131553Z_c28fd9f8,3,"ation boldref workflow
+260829-13:17:16,67 nipype.workflow INFO:
+	 No single-band-reference found for sub-01_ses-test_task-fingerfootlips_bold.nii.gz.
+260829-13:17:16,110 nipype.workflow INFO:
+	 Stage 1: Adding HMC boldref workflow
+260829-13:17:16,114 nipype.workflow INFO:
+	 Stage 2: Adding motion correction workflow
+260829-13:17:16,117 nipype.workflow INFO:
+	 Stage 3: Adding coregistration boldref workflow
+260829-13:17:16,226 nipype.workflow INFO:
+	 No single-band-reference found for sub-01_ses-test_task-linebisection_bold.nii.gz.
+260829-13:17:16,269 nipype.workflow INFO:
+	 Stage 1: Adding HMC boldref workflow
+260829-13:17:16,273 nipype.workflow INFO:
+	 Stage 2: Adding motion correction workflow
+260829-13:17:16,277 nipype.workflow INFO:
+	 Stage 3: Adding coregistration boldref workflow
+260829-13:17:16,390 nipype.workflow INFO:
+	 No single-band-reference found for sub-01_ses-test_task-overtverbgeneration_bold.nii.gz.
+260829-13:17:16,430 nipype.workflow INFO:
+	 Stage 1: Adding HMC boldref workflow
+260829-13:17:16,436 nipype.workflow INFO:
+	 Stage 2: Adding motion correction workflow
+260829-13:17:16,439 nipype.workflow INFO:
+	 Stage 3: Adding coregistration boldref workflow
+260829-13:17:16,553 nipype.workflow INFO:
+	 No single-band-reference found for sub-01_ses-test_task-overtwordrepetition_bold.nii.gz.
+260829-13:17:16,593 nipype.workflow INFO:
+	 Stage 1: Adding HMC boldref workflow
+260829-13:17:16,597 nipype.workflow INFO:
+	 Stage 2: Adding motion correction workflow
+260829-13:17:16,600 nipype.workflow INFO:
+	 Stage 3: Adding coregistration boldref workflow
+260829-13:17:19,684 nipype.workflow CRITICAL:
+	 ERROR: a valid license file is required for FreeSurfer to run. fMRIPrep looked for an existing license file at several paths, in this order: 1) command line argument ``--fs-license-file``; 2) ``$FS_LICENSE`` environment variable; and 3) the ``$FREESURFER_HOME/license.txt`` path. Get it (for free) by registering at https://surfer.nmr.mgh.harvard.edu/registration.html
+",freesurfer_license
+own_015,own_seen,20260829T170236Z_9acd4453,3,"bisection_desc-coreg_boldref.nii.gz --trg /out/work/fmriprep_24_1_wf/sub_01_wf/bold_ses_test_task_linebisection_wf/bold_fit_wf/bold_reg_wf/fsl_bbr_wf/mask_t1w_brain/sub-01_desc-preproc_T1w_masked.nii.gz
+Stdout:
+
+Stderr:
+
+Traceback:
+	Traceback (most recent call last):
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/base/core.py"", line 935, in _parse_inputs
+	    arg = self._format_arg(name, spec, value)
+	          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/freesurfer/utils.py"", line 4203, in _format_arg
+	    value = self._list_outputs()[name]
+	            ^^^^^^^^^^^^^^^^^^^^
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/freesurfer/utils.py"", line 4218, in _list_outputs
+	    outputs[name] = os.path.abspath(fname)
+	                    ^^^^^^^^^^^^^^^^^^^^^^
+	  File ""<frozen posixpath>"", line 404, in abspath
+	FileNotFoundError: [Errno 2] No such file or directory
+
+	The above exception was the direct cause of the following exception:
+
+	Traceback (most recent call last):
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/base/core.py"", line 397, in run
+	    runtime = self._run_interface(runtime)
+	              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/base/core.py"", line 743, in _run_interface
+	    runtime.cmdline = self.cmdline
+	                      ^^^^^^^^^^^^
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/base/core.py"", line 660, in cmdline
+	    allargs = [self._cmd_prefix + self.cmd] + self._parse_inputs()
+	                                              ^^^^^^^^^^^^^^^^^^^^
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/base/core.py"", line 937, in _parse_inputs
+	    raise ValueError(
+	ValueError: Error formatting command line argument 'out_lta' with value 'True'
+
+
+",other
+own_016,own_seen,20260829T175552Z_0071b161,1,"         Portions of this software were developed at the Department of
+         Psychology at Stanford University, Stanford, CA, US.
+         
+         This software is also distributed as a Docker container image.
+         The bootstrapping file for the image (""Dockerfile"") is licensed
+         under the MIT License.
+         
+         This software may be distributed through an add-on package called
+         ""Docker Wrapper"" that is under the BSD 3-clause License.
+         #################################################################
+260829-17:56:42,427 nipype.workflow IMPORTANT:
+	 Building fMRIPrep's workflow:
+           * BIDS dataset path: /data.
+           * Participants and sessions: sub-01.
+           * Run identifier: 20260829-175621_d780db81-a232-471c-b817-0e807959ef99.
+           * Output spaces: MNI152NLin2009cAsym:res-native.
+           * Pre-run FreeSurfer's SUBJECTS_DIR: /out/sourcedata/freesurfer.
+260829-17:56:44,134 nipype.workflow INFO:
+	 ANAT Stage 1: Adding template workflow
+260829-17:56:44,920 nipype.workflow INFO:
+	 ANAT Stage 2: Preparing brain extraction workflow
+260829-17:56:45,37 nipype.workflow INFO:
+	 ANAT Stage 3: Preparing segmentation workflow
+260829-17:56:45,40 nipype.workflow INFO:
+	 ANAT Stage 4: Preparing normalization workflow for ['MNI152NLin2009cAsym']
+260829-17:56:45,46 nipype.workflow INFO:
+	 ANAT Skipping Stages 5+
+260829-17:56:45,240 nipype.workflow INFO:
+	 B0 field inhomogeneity map will be estimated with the following 2 estimator(s): [<EstimatorType.ANAT: 5>, <EstimatorType.ANAT: 5>].
+260829-17:56:45,304 nipype.workflow INFO:
+	 Setting up fieldmap ""auto_00000"" (EstimatorType.ANAT) with <sub-01_T1w.nii.gz, sub-01_task-flanker_run-1_bold.nii.gz>
+260829-17:56:45,411 nipype.workflow INFO:
+	 Setting up fieldmap ""auto_00001"" (EstimatorType.ANAT) with <sub-01_T1w.nii.gz, sub-01_task-flanker_run-2_bold.nii.gz>
+260829-17:56:45,488 nipype.workflow INFO:
+	 No single-band-reference found for sub-01_task-flanker_run-1_bold.nii.gz.
+",skip
+own_017,own_seen,20260829T175552Z_0071b161,2,"INFO:
+	 [Node] Setting-up ""_anat2std_tpms2"" in ""/out/work/fmriprep_25_2_wf/sub_01_wf/ds_std_volumes_wf/_in_tuple_MNI152NLin2009cAsym.resnative/anat2std_tpms/mapflow/_anat2std_tpms2"".
+260829-19:04:05,347 nipype.workflow INFO:
+	 [Node] Executing ""_anat2std_tpms2"" <niworkflows.interfaces.fixes.FixHeaderApplyTransforms>
+260829-19:04:19,869 nipype.workflow INFO:
+	 [Node] Finished ""_anat2std_tpms2"", elapsed time 14.519905s.
+260829-19:04:21,272 nipype.workflow INFO:
+	 [Node] Setting-up ""_anat2std_tpms0"" in ""/out/work/fmriprep_25_2_wf/sub_01_wf/ds_std_volumes_wf/_in_tuple_MNI152NLin2009cAsym.resnative/anat2std_tpms/mapflow/_anat2std_tpms0"".
+260829-19:04:21,274 nipype.workflow INFO:
+	 [Node] Cached ""_anat2std_tpms0"" - collecting precomputed outputs
+260829-19:04:21,276 nipype.workflow INFO:
+	 [Node] ""_anat2std_tpms0"" found cached.
+260829-19:04:21,276 nipype.workflow INFO:
+	 [Node] Setting-up ""_anat2std_tpms1"" in ""/out/work/fmriprep_25_2_wf/sub_01_wf/ds_std_volumes_wf/_in_tuple_MNI152NLin2009cAsym.resnative/anat2std_tpms/mapflow/_anat2std_tpms1"".
+260829-19:04:21,278 nipype.workflow INFO:
+	 [Node] Cached ""_anat2std_tpms1"" - collecting precomputed outputs
+260829-19:04:21,278 nipype.workflow INFO:
+	 [Node] ""_anat2std_tpms1"" found cached.
+260829-19:04:21,279 nipype.workflow INFO:
+	 [Node] Setting-up ""_anat2std_tpms2"" in ""/out/work/fmriprep_25_2_wf/sub_01_wf/ds_std_volumes_wf/_in_tuple_MNI152NLin2009cAsym.resnative/anat2std_tpms/mapflow/_anat2std_tpms2"".
+260829-19:04:21,281 nipype.workflow INFO:
+	 [Node] Cached ""_anat2std_tpms2"" - collecting precomputed outputs
+260829-19:04:21,281 nipype.workflow INFO:
+	 [Node] ""_anat2std_tpms2"" found cached.
+260829-19:04:25,426 nipype.workflow ERROR:
+	 could not run node: fmriprep_25_2_wf.sub_01_wf.fmap_preproc_wf.wf_auto_00000.syn
+260829-19:04:25,430 nipype.workflow ERROR:
+	 could not run node: fmriprep_25_2_wf.sub_01_wf.fmap_preproc_wf.wf_auto_00001.syn
+260829-19:04:25,583 nipype.workflow CRITICAL:
+	 fMRIPrep failed: 2 raised. Re-raising first.
+",fieldmap_other
+own_018,own_seen,20260830T015010Z_4d60144f,3,"task_covertverbgeneration_wf.bold_confounds_wf.crowncc_metadata_fmt"".
+260830-02:22:41,247 nipype.workflow INFO:
+	 [Node] Executing ""crowncc_metadata_fmt"" <niworkflows.interfaces.utility.TSV2JSON>
+260830-02:22:41,426 nipype.workflow INFO:
+	 [Node] Finished ""crowncc_metadata_fmt"", elapsed time 0.164776s.
+260830-02:22:43,183 nipype.workflow INFO:
+	 [Node] Setting-up ""_fsl_to_lta1"" in ""/out/work/fmriprep_24_1_wf/sub_01_wf/bold_ses_test_task_fingerfootlips_wf/bold_fit_wf/bold_reg_wf/fsl_bbr_wf/fsl_to_lta/mapflow/_fsl_to_lta1"".
+260830-02:22:43,195 nipype.workflow INFO:
+	 [Node] Outdated cache found for ""_fsl_to_lta1"".
+260830-02:22:43,475 nipype.workflow INFO:
+	 [Node] Executing ""_fsl_to_lta1"" <niworkflows.interfaces.freesurfer.PatchedLTAConvert>
+260830-02:22:52,967 nipype.workflow INFO:
+	 [Node] Finished ""_fsl_to_lta1"", elapsed time 9.471975s.
+260830-02:22:55,380 nipype.workflow INFO:
+	 [Node] Outdated cache found for ""fmriprep_24_1_wf.sub_01_wf.bold_ses_test_task_fingerfootlips_wf.bold_fit_wf.bold_reg_wf.fsl_bbr_wf.fsl_to_lta"".
+260830-02:22:55,847 nipype.workflow INFO:
+	 [Node] Setting-up ""_fsl_to_lta0"" in ""/out/work/fmriprep_24_1_wf/sub_01_wf/bold_ses_test_task_fingerfootlips_wf/bold_fit_wf/bold_reg_wf/fsl_bbr_wf/fsl_to_lta/mapflow/_fsl_to_lta0"".
+260830-02:22:56,276 nipype.workflow INFO:
+	 [Node] Cached ""_fsl_to_lta0"" - collecting precomputed outputs
+260830-02:22:56,281 nipype.workflow INFO:
+	 [Node] ""_fsl_to_lta0"" found cached.
+260830-02:22:56,306 nipype.workflow INFO:
+	 [Node] Setting-up ""_fsl_to_lta1"" in ""/out/work/fmriprep_24_1_wf/sub_01_wf/bold_ses_test_task_fingerfootlips_wf/bold_fit_wf/bold_reg_wf/fsl_bbr_wf/fsl_to_lta/mapflow/_fsl_to_lta1"".
+260830-02:22:56,328 nipype.workflow INFO:
+	 [Node] Cached ""_fsl_to_lta1"" - collecting precomputed outputs
+260830-02:22:56,330 nipype.workflow INFO:
+	 [Node] ""_fsl_to_lta1"" found cached.
+260830-02:22:58,441 nipype.workflow CRITICAL:
+	 fMRIPrep failed: A child process terminated abruptly, the process pool is not usable anymore
+",oom
+own_019,own_seen,20260830T072018Z_e0e4b9d4,3,"idator(item) for item in iterable)
+	                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/traits/trait_list_object.py"", line 865, in _item_validator
+	    return trait_validator(object, self.name, value)
+	           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/base/traits_extension.py"", line 330, in validate
+	    value = super(File, self).validate(objekt, name, value, return_pathlike=True)
+	            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/base/traits_extension.py"", line 135, in validate
+	    self.error(objekt, name, str(value))
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/traits/base_trait_handler.py"", line 74, in error
+	    raise TraitError(
+	traits.trait_errors.TraitError: Each element of the 'transform_outputs' trait of a RobustTemplateOutputSpec instance must be a pathlike object or string representing an existing file, but a value of '/tmp/work/fmriprep_24_1_wf/sub_01_wf/anat_fit_wf/anat_template_wf/anat_merge/tp1.lta' <class 'str'> was specified.
+
+	During handling of the above exception, another exception occurred:
+
+	Traceback (most recent call last):
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/base/core.py"", line 400, in run
+	    outputs = self.aggregate_outputs(runtime)
+	              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/base/core.py"", line 460, in aggregate_outputs
+	    raise FileNotFoundError(msg)
+	FileNotFoundError: No such file or directory '['/tmp/work/fmriprep_24_1_wf/sub_01_wf/anat_fit_wf/anat_template_wf/anat_merge/tp1.lta', '/tmp/work/fmriprep_24_1_wf/sub_01_wf/anat_fit_wf/anat_template_wf/anat_merge/tp2.lta']' for output 'transform_outputs' of a StructuralReference interface
+
+
+",skip
+own_020,own_seen,20260830T080533Z_755bd9e7,1,"ieldmaps,slicetiming,sbref,t2w,flair,fmap-jacobian} ...]]
+                [--output-spaces [OUTPUT_SPACES ...]] [--longitudinal]
+                [--bold2t1w-init {register,header}] [--bold2t1w-dof {6,9,12}]
+                [--bold2anat-init {auto,t1w,t2w,header}]
+                [--bold2anat-dof {6,9,12}] [--force-bbr] [--force-no-bbr]
+                [--slice-time-ref SLICE_TIME_REF] [--dummy-scans DUMMY_SCANS]
+                [--random-seed _RANDOM_SEED]
+                [--me-t2s-fit-method {curvefit,loglin}]
+                [--output-layout {bids,legacy}] [--me-output-echos]
+                [--aggregate-session-reports AGGR_SES_REPORTS]
+                [--medial-surface-nan] [--project-goodvoxels]
+                [--md-only-boilerplate] [--cifti-output [{91k,170k}]]
+                [--no-msm] [--use-aroma USE_AROMA]
+                [--aroma-melodic-dimensionality AROMA_MELODIC_DIM]
+                [--error-on-aroma-warnings AROMA_ERR_ON_WARN]
+                [--return-all-components]
+                [--fd-spike-threshold REGRESSORS_FD_TH]
+                [--dvars-spike-threshold REGRESSORS_DVARS_TH]
+                [--skull-strip-template SKULL_STRIP_TEMPLATE]
+                [--skull-strip-fixed-seed]
+                [--skull-strip-t1w {auto,skip,force}] [--fmap-bspline]
+                [--fmap-no-demean] [--use-syn-sdc [{warn,error}]]
+                [--force-syn] [--fs-license-file FILE]
+                [--fs-subjects-dir PATH] [--no-submm-recon] [--fs-no-reconall]
+                [--fs-no-resume] [--track-carbon]
+                [--country-code COUNTRY_CODE] [--version] [-v] [-w WORK_DIR]
+                [--clean-workdir] [--resource-monitor] [--config-file FILE]
+                [--write-graph] [--stop-on-first-crash] [--notrack]
+                [--debug {compcor,fieldmaps,pdb,all} [{compcor,fieldmaps,pdb,all} ...]]
+                bids_dir output_dir {participant}
+fmriprep: error: argument analysis_level: invalid choice: 'sub-01' (choose from 'participant')
+",cli_invalid_flag
+own_021,own_seen,20260830T081648Z_44a250ee,2,"le"") is licensed
+         under the MIT License.
+         
+         This software may be distributed through an add-on package called
+         ""Docker Wrapper"" that is under the BSD 3-clause License.
+         #################################################################
+260830-08:17:41,22 nipype.workflow IMPORTANT:
+	 Building fMRIPrep's workflow:
+           * BIDS dataset path: /data.
+           * Participant list: ['01'].
+           * Run identifier: 20260830-081729_d15c0e09-1e1b-43ba-86bf-9eb65277556d.
+           * Output spaces: MNI152NLin2009cAsym:res-native.
+           * Pre-run FreeSurfer's SUBJECTS_DIR: /out/sourcedata/freesurfer.
+260830-08:17:41,383 nipype.workflow INFO:
+	 ANAT Stage 1: Adding template workflow
+260830-08:17:41,782 nipype.workflow INFO:
+	 ANAT Stage 2: Preparing brain extraction workflow
+260830-08:17:41,848 nipype.workflow INFO:
+	 ANAT Stage 3: Preparing segmentation workflow
+260830-08:17:41,852 nipype.workflow INFO:
+	 ANAT Stage 4: Preparing normalization workflow for ['MNI152NLin2009cAsym']
+260830-08:17:41,859 nipype.workflow INFO:
+	 ANAT Stage 5: Preparing surface reconstruction workflow
+260830-08:17:41,874 nipype.workflow INFO:
+	 ANAT Stage 6: Preparing mask refinement workflow
+260830-08:17:41,876 nipype.workflow INFO:
+	 ANAT No T2w images provided - skipping Stage 7
+260830-08:17:41,876 nipype.workflow INFO:
+	 ANAT Stage 8: Creating GIFTI surfaces for ['white', 'pial', 'midthickness', 'sphere_reg', 'sphere']
+260830-08:17:41,889 nipype.workflow INFO:
+	 ANAT Stage 8: Creating GIFTI metrics for ['thickness', 'sulc']
+260830-08:17:41,895 nipype.workflow INFO:
+	 ANAT Stage 8a: Creating cortical ribbon mask
+260830-08:17:41,897 nipype.workflow INFO:
+	 ANAT Stage 9: Creating fsLR registration sphere
+260830-08:17:41,901 nipype.workflow INFO:
+	 ANAT Stage 10: Creating MSM-Sulc registration sphere
+260830-08:17:42,36 nipype.workflow ERROR:
+	 Fieldmap-less (SyN) estimation was requested, but PhaseEncodingDirection information appears to be absent.
+",syn_pe_absent
+own_022,own_seen,20260830T081648Z_44a250ee,3,"ation boldref workflow
+260830-08:18:00,399 nipype.workflow INFO:
+	 No single-band-reference found for sub-01_ses-test_task-fingerfootlips_bold.nii.gz.
+260830-08:18:00,444 nipype.workflow INFO:
+	 Stage 1: Adding HMC boldref workflow
+260830-08:18:00,448 nipype.workflow INFO:
+	 Stage 2: Adding motion correction workflow
+260830-08:18:00,452 nipype.workflow INFO:
+	 Stage 3: Adding coregistration boldref workflow
+260830-08:18:00,561 nipype.workflow INFO:
+	 No single-band-reference found for sub-01_ses-test_task-linebisection_bold.nii.gz.
+260830-08:18:00,604 nipype.workflow INFO:
+	 Stage 1: Adding HMC boldref workflow
+260830-08:18:00,608 nipype.workflow INFO:
+	 Stage 2: Adding motion correction workflow
+260830-08:18:00,612 nipype.workflow INFO:
+	 Stage 3: Adding coregistration boldref workflow
+260830-08:18:00,722 nipype.workflow INFO:
+	 No single-band-reference found for sub-01_ses-test_task-overtverbgeneration_bold.nii.gz.
+260830-08:18:00,762 nipype.workflow INFO:
+	 Stage 1: Adding HMC boldref workflow
+260830-08:18:00,766 nipype.workflow INFO:
+	 Stage 2: Adding motion correction workflow
+260830-08:18:00,770 nipype.workflow INFO:
+	 Stage 3: Adding coregistration boldref workflow
+260830-08:18:00,881 nipype.workflow INFO:
+	 No single-band-reference found for sub-01_ses-test_task-overtwordrepetition_bold.nii.gz.
+260830-08:18:00,925 nipype.workflow INFO:
+	 Stage 1: Adding HMC boldref workflow
+260830-08:18:00,930 nipype.workflow INFO:
+	 Stage 2: Adding motion correction workflow
+260830-08:18:00,934 nipype.workflow INFO:
+	 Stage 3: Adding coregistration boldref workflow
+260830-08:18:04,53 nipype.workflow CRITICAL:
+	 ERROR: a valid license file is required for FreeSurfer to run. fMRIPrep looked for an existing license file at several paths, in this order: 1) command line argument ``--fs-license-file``; 2) ``$FS_LICENSE`` environment variable; and 3) the ``$FREESURFER_HOME/license.txt`` path. Get it (for free) by registering at https://surfer.nmr.mgh.harvard.edu/registration.html
+",freesurfer_license
+own_023,own_seen,20260830T082354Z_6fe77a38,2,"file"") is licensed
+         under the MIT License.
+         
+         This software may be distributed through an add-on package called
+         ""Docker Wrapper"" that is under the BSD 3-clause License.
+         #################################################################
+260830-08:24:44,150 nipype.workflow IMPORTANT:
+	 Building fMRIPrep's workflow:
+           * BIDS dataset path: /data.
+           * Participant list: ['01'].
+           * Run identifier: 20260830-082432_e1cdb140-3444-4c66-981d-e2a8eaf12071.
+           * Output spaces: MNI152NLin2009cAsym:res-native.
+           * Pre-run FreeSurfer's SUBJECTS_DIR: /out/sourcedata/freesurfer.
+260830-08:24:44,514 nipype.workflow INFO:
+	 ANAT Stage 1: Adding template workflow
+260830-08:24:44,903 nipype.workflow INFO:
+	 ANAT Stage 2: Preparing brain extraction workflow
+260830-08:24:44,971 nipype.workflow INFO:
+	 ANAT Stage 3: Preparing segmentation workflow
+260830-08:24:44,975 nipype.workflow INFO:
+	 ANAT Stage 4: Preparing normalization workflow for ['MNI152NLin2009cAsym']
+260830-08:24:44,982 nipype.workflow INFO:
+	 ANAT Stage 5: Preparing surface reconstruction workflow
+260830-08:24:44,996 nipype.workflow INFO:
+	 ANAT Stage 6: Preparing mask refinement workflow
+260830-08:24:44,998 nipype.workflow INFO:
+	 ANAT No T2w images provided - skipping Stage 7
+260830-08:24:44,998 nipype.workflow INFO:
+	 ANAT Stage 8: Creating GIFTI surfaces for ['white', 'pial', 'midthickness', 'sphere_reg', 'sphere']
+260830-08:24:45,14 nipype.workflow INFO:
+	 ANAT Stage 8: Creating GIFTI metrics for ['thickness', 'sulc']
+260830-08:24:45,19 nipype.workflow INFO:
+	 ANAT Stage 8a: Creating cortical ribbon mask
+260830-08:24:45,22 nipype.workflow INFO:
+	 ANAT Stage 9: Creating fsLR registration sphere
+260830-08:24:45,25 nipype.workflow INFO:
+	 ANAT Stage 10: Creating MSM-Sulc registration sphere
+260830-08:24:45,163 nipype.workflow ERROR:
+	 Fieldmap-less (SyN) estimation was requested, but PhaseEncodingDirection information appears to be absent.
+",syn_pe_absent
+own_024,own_seen,20260830T085720Z_c08d9822,1,"the input device is not a TTY
+",docker_env
+own_025,own_seen,20260830T090007Z_bbc8b3b3,2,"eneration_wf/bold_fit_wf/bold_reg_wf/fsl_bbr_wf/mri_coreg/sub-01_ses-retest_task-overtverbgeneration_desc-coreg_boldref.nii.gz --sd /opt/freesurfer/subjects
+Stdout:
+
+Stderr:
+
+Traceback:
+	Traceback (most recent call last):
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/base/core.py"", line 935, in _parse_inputs
+	    arg = self._format_arg(name, spec, value)
+	          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/freesurfer/registration.py"", line 587, in _format_arg
+	    val = self._list_outputs()[opt]
+	          ^^^^^^^^^^^^^^^^^^^^
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/freesurfer/registration.py"", line 599, in _list_outputs
+	    outputs[""out_lta_file""] = os.path.abspath(out_lta_file)
+	                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+	  File ""<frozen posixpath>"", line 404, in abspath
+	FileNotFoundError: [Errno 2] No such file or directory
+
+	The above exception was the direct cause of the following exception:
+
+	Traceback (most recent call last):
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/base/core.py"", line 397, in run
+	    runtime = self._run_interface(runtime)
+	              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/base/core.py"", line 743, in _run_interface
+	    runtime.cmdline = self.cmdline
+	                      ^^^^^^^^^^^^
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/base/core.py"", line 660, in cmdline
+	    allargs = [self._cmd_prefix + self.cmd] + self._parse_inputs()
+	                                              ^^^^^^^^^^^^^^^^^^^^
+	  File ""/opt/conda/envs/fmriprep/lib/python3.11/site-packages/nipype/interfaces/base/core.py"", line 937, in _parse_inputs
+	    raise ValueError(
+	ValueError: Error formatting command line argument 'out_lta_file' with value 'True'
+
+
+",other
+own_026,own_seen,20260830T134927Z_9afa8c78,2,"add-on package called
+         ""Docker Wrapper"" that is under the BSD 3-clause License.
+         #################################################################
+260830-13:50:33,171 nipype.workflow IMPORTANT:
+	 Building fMRIPrep's workflow:
+           * BIDS dataset path: /data.
+           * Participants and sessions: sub-02 ses-retest.
+           * Run identifier: 20260830-135013_35c82ccf-2116-410c-8e44-7c9d1281fab3.
+           * Output spaces: MNI152NLin2009cAsym:res-native.
+           * Pre-run FreeSurfer's SUBJECTS_DIR: /out/sourcedata/freesurfer.
+260830-13:50:34,312 nipype.workflow INFO:
+	 ANAT Stage 1: Adding template workflow
+260830-13:50:34,672 nipype.workflow INFO:
+	 ANAT Stage 2: Preparing brain extraction workflow
+260830-13:50:34,791 nipype.workflow INFO:
+	 ANAT Stage 3: Preparing segmentation workflow
+260830-13:50:34,794 nipype.workflow INFO:
+	 ANAT Stage 4: Preparing normalization workflow for ['MNI152NLin2009cAsym']
+260830-13:50:34,801 nipype.workflow INFO:
+	 ANAT Stage 5: Preparing surface reconstruction workflow
+260830-13:50:34,815 nipype.workflow INFO:
+	 ANAT Stage 6: Preparing mask refinement workflow
+260830-13:50:34,817 nipype.workflow INFO:
+	 ANAT No T2w images provided - skipping Stage 7
+260830-13:50:34,817 nipype.workflow INFO:
+	 ANAT Stage 8: Creating GIFTI surfaces for ['white', 'pial', 'midthickness', 'sphere_reg', 'sphere']
+260830-13:50:34,828 nipype.workflow INFO:
+	 ANAT Stage 8: Creating GIFTI metrics for ['thickness', 'sulc']
+260830-13:50:34,833 nipype.workflow INFO:
+	 ANAT Stage 8a: Creating cortical ribbon mask
+260830-13:50:34,835 nipype.workflow INFO:
+	 ANAT Stage 9: Creating fsLR registration sphere
+260830-13:50:34,838 nipype.workflow INFO:
+	 ANAT Stage 10: Creating MSM-Sulc registration sphere
+260830-13:50:34,843 nipype.workflow INFO:
+	 ANAT Stage 11: Creating cortical surface mask
+260830-13:50:35,150 nipype.workflow ERROR:
+	 Fieldmap-less (SyN) estimation was requested, but PhaseEncodingDirection information appears to be absent.
+",syn_pe_absent
+own_027,own_seen,20260830T134927Z_9afa8c78,3," -5.628618001938e-01, inf, 2.2219e+02, 2.2163e+01, 
+	 1DIAGNOSTIC,     5, -5.667347311974e-01, inf, 2.4424e+02, 2.2045e+01, 
+	 1DIAGNOSTIC,     6, -5.696872472763e-01, inf, 2.6605e+02, 2.1812e+01, 
+	 1DIAGNOSTIC,     7, -5.723051428795e-01, inf, 2.8792e+02, 2.1867e+01, 
+	 1DIAGNOSTIC,     8, -5.746214389801e-01, inf, 3.0951e+02, 2.1588e+01, 
+	 1DIAGNOSTIC,     9, -5.767667293549e-01, inf, 3.3155e+02, 2.2040e+01, 
+	 1DIAGNOSTIC,    10, -5.788114070892e-01, inf, 3.5373e+02, 2.2180e+01, 
+Stderr:
+	 file NULL does not exist . 
+	 file NULL does not exist . 
+	 file NULL does not exist . 
+	Killed
+Traceback:
+	Traceback (most recent call last):
+	  File ""/app/.pixi/envs/fmriprep/lib/python3.12/site-packages/nibabel/loadsave.py"", line 101, in load
+	    stat_result = os.stat(filename)
+	                  ^^^^^^^^^^^^^^^^^
+	FileNotFoundError: [Errno 2] No such file or directory: '/out/work/fmriprep_25_2_wf/sub_02_ses_retest_wf/anat_fit_wf/brain_extraction_wf/norm/anat_to_template_Warped.nii.gz'
+
+	During handling of the above exception, another exception occurred:
+
+	Traceback (most recent call last):
+	  File ""/app/.pixi/envs/fmriprep/lib/python3.12/site-packages/nipype/interfaces/base/core.py"", line 401, in run
+	    runtime = self._run_interface(runtime)
+	              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+	  File ""/app/.pixi/envs/fmriprep/lib/python3.12/site-packages/niworkflows/interfaces/fixes.py"", line 109, in _run_interface
+	    _copyxform(
+	  File ""/app/.pixi/envs/fmriprep/lib/python3.12/site-packages/niworkflows/utils/images.py"", line 81, in _copyxform
+	    resampled = nb.load(out_image, mmap=False)
+	                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+	  File ""/app/.pixi/envs/fmriprep/lib/python3.12/site-packages/nibabel/loadsave.py"", line 103, in load
+	    raise FileNotFoundError(f""No such file or no access: '{filename}'"")
+	FileNotFoundError: No such file or no access: '/out/work/fmriprep_25_2_wf/sub_02_ses_retest_wf/anat_fit_wf/brain_extraction_wf/norm/anat_to_template_Warped.nii.gz'
+
+
+",oom
+own_028,own_seen,20260831T080852Z_84c26c99,1,"fMRIPrep worker crashed: out of memory
+Process killed with exit code 137
+",oom
+own_029,own_seen,20261013T060346Z_8c332e5b,1,"m__
+    raise KeyError(
+KeyError: ""Metadata term 'RepetitionTime' unavailable for file /data/sub-01/func/sub-01_task-flanker_run-1_bold.nii.gz.""
+261013-06:04:26,152 nipype.workflow IMPORTANT:
+	 Running fMRIPrep version 25.2.3
+
+         License NOTICE ##################################################
+         fMRIPrep 25.2.3
+         Copyright The NiPreps Developers.
+         
+         This product includes software developed by
+         the NiPreps Community (https://nipreps.org/).
+         
+         Portions of this software were developed at the Department of
+         Psychology at Stanford University, Stanford, CA, US.
+         
+         This software is also distributed as a Docker container image.
+         The bootstrapping file for the image (""Dockerfile"") is licensed
+         under the MIT License.
+         
+         This software may be distributed through an add-on package called
+         ""Docker Wrapper"" that is under the BSD 3-clause License.
+         #################################################################
+261013-06:04:26,153 nipype.workflow IMPORTANT:
+	 Building fMRIPrep's workflow:
+           * BIDS dataset path: /data.
+           * Participants and sessions: sub-01.
+           * Run identifier: 20261013-060355_92bc0368-94f7-47d4-860d-dd6279727c95.
+           * Output spaces: MNI152NLin2009cAsym:res-native.
+           * Pre-run FreeSurfer's SUBJECTS_DIR: /out/sourcedata/freesurfer.
+261013-06:04:28,54 nipype.workflow INFO:
+	 ANAT Stage 1: Adding template workflow
+261013-06:04:28,597 nipype.workflow INFO:
+	 ANAT Stage 2: Preparing brain extraction workflow
+261013-06:04:28,794 nipype.workflow INFO:
+	 ANAT Stage 3: Preparing segmentation workflow
+261013-06:04:28,798 nipype.workflow INFO:
+	 ANAT Stage 4: Preparing normalization workflow for ['MNI152NLin2009cAsym']
+261013-06:04:28,809 nipype.workflow INFO:
+	 ANAT Skipping Stages 5+
+261013-06:04:29,120 nipype.workflow INFO:
+	 No single-band-reference found for sub-01_task-flanker_run-1_bold.nii.gz.
+",skip
+own_030,own_seen,20261013T080709Z_c1c10719,1,"le ""/app/.pixi/envs/fmriprep/lib/python3.12/subprocess.py"", line 413, in check_call
+    raise CalledProcessError(retcode, cmd)
+subprocess.CalledProcessError: Command '['bids-validator', '/data', '-c', '/tmp/tmpelksyynw.json']' returned non-zero exit status 1.
+bids-validator@1.14.10
+	1: [ERR] Invalid JSON file. The file is not formatted according the schema. (code: 55 - JSON_SCHEMA_VALIDATION_ERROR)
+		./sub-01/func/sub-01_task-flanker_run-1_bold.json
+			Evidence: .CogAtlasID should match format ""uri""
+		./task-flanker_bold.json
+			Evidence: .CogAtlasID should match format ""uri""
+
+	Please visit https://neurostars.org/search?q=JSON_SCHEMA_VALIDATION_ERROR for existing conversations about this issue.
+
+	1: [WARN] You should define 'SliceTiming' for this file. If you don't provide this information slice time correction will not be possible. 'Slice Timing' is the time at which each slice was acquired within each volume (frame) of the acquisition. Slice timing is not slice order -- rather, it is a list of times containing the time (in seconds) of each slice acquisition in relation to the beginning of volume acquisition. (code: 13 - SLICE_TIMING_NOT_DEFINED)
+		./sub-01/func/sub-01_task-flanker_run-1_bold.nii.gz
+
+	Please visit https://neurostars.org/search?q=SLICE_TIMING_NOT_DEFINED for existing conversations about this issue.
+
+	2: [WARN] The recommended file /README is missing. See Section 03 (Modality agnostic files) of the BIDS specification. (code: 101 - README_FILE_MISSING)
+
+	Please visit https://neurostars.org/search?q=README_FILE_MISSING for existing conversations about this issue.
+
+        Summary:                Available Tasks:        Available Modalities: 
+        6 Files, 36.86MB        Flanker                 MRI                   
+        1 - Subject                                                           
+        1 - Session                                                           
+
+
+	If you have any questions, please post on https://neurostars.org/tags/bids.
+",skip
+own_031,own_seen,20261013T102125Z_79e4fcc3,1,"    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/app/.pixi/envs/fmriprep/lib/python3.12/json/decoder.py"", line 354, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 3 (char 2)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File ""/app/.pixi/envs/fmriprep/bin/fmriprep"", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File ""/app/.pixi/envs/fmriprep/lib/python3.12/site-packages/fmriprep/cli/run.py"", line 40, in main
+    parse_args()
+  File ""/app/.pixi/envs/fmriprep/lib/python3.12/site-packages/fmriprep/cli/parser.py"", line 920, in parse_args
+    config.from_dict({})
+  File ""/app/.pixi/envs/fmriprep/lib/python3.12/site-packages/fmriprep/config.py"", line 745, in from_dict
+    execution.load(settings, init=initialize('execution'), ignore=ignore)
+  File ""/app/.pixi/envs/fmriprep/lib/python3.12/site-packages/fmriprep/config.py"", line 245, in load
+    cls.init()
+  File ""/app/.pixi/envs/fmriprep/lib/python3.12/site-packages/fmriprep/config.py"", line 512, in init
+    cls._layout = BIDSLayout(
+                  ^^^^^^^^^^^
+  File ""/app/.pixi/envs/fmriprep/lib/python3.12/site-packages/bids/layout/layout.py"", line 187, in __init__
+    _indexer(self)
+  File ""/app/.pixi/envs/fmriprep/lib/python3.12/site-packages/bids/layout/index.py"", line 160, in __call__
+    self._index_metadata()
+  File ""/app/.pixi/envs/fmriprep/lib/python3.12/site-packages/bids/layout/index.py"", line 447, in _index_metadata
+    file_md.update(pl())
+                   ^^^^
+  File ""/app/.pixi/envs/fmriprep/lib/python3.12/site-packages/bids/layout/index.py"", line 337, in load_json
+    raise OSError(
+OSError: Error occurred while trying to decode JSON from file <BIDSJSONFile filename='/data/sub-01/func/sub-01_task-flanker_run-1_bold.json'>
+",invalid_json
+own_032,own_seen,20261013T115152Z_8694dfd3,1,"docker: Cannot connect to the Docker daemon at unix:///Users/manyashetty/.docker/run/docker.sock. Is the docker daemon running?
+
+Run 'docker run --help' for more information
+",docker_env
